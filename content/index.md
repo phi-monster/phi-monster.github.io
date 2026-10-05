@@ -1,13 +1,13 @@
 ---
 title: Home
-description: Φ(fight) Research builds the body layer for physical AI — plug in any vision-language model and drive any robot, from everyday work to combat.
+description: Φ the monster builds the body layer for physical AI — plug in any vision-language model and drive any robot, from everyday work to combat.
 ---
 
 <header class="masthead">
 
 <img src="/static/logo.png" alt="Φ" class="brand-mark"/>
 
-# Φ(fight) <span class="alias">Research</span>
+# Φ <span class="alias">the monster</span>
 
 <p class="tagline">physical AI fight the monster.</p>
 
@@ -47,8 +47,6 @@ Built for everyday work, and for combat.
 
 ## On the name
 
-The symbol is **Φ**. We pronounce it *fight*.
+**Φ** is a sword and a shield.
 
-The logo is a sword and a shield.
-
-*Physical AI, fight the monster.*
+Say the name aloud — *Φ the monster* — and you hear *fight the monster*.

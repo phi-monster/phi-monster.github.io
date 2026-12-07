@@ -23,28 +23,6 @@ the body measures itself.
 
 Built for everyday work, and for combat.
 
-## People
-
-<div class="entry person">
-  <a href="https://lyrica.φ.monster/" class="person-sprite" aria-label="Liu Yuchen personal site">
-    <img src="/static/bluebird.png" alt="" class="sprite sprite-bird">
-  </a>
-  <p class="person-text">
-    <a href="https://lyrica.φ.monster/"><strong>Liu Yuchen</strong></a>
-    <span class="meta">Founder, CEO &amp; Lead Researcher</span>
-  </p>
-</div>
-
-<div class="entry person">
-  <a href="https://miranda.φ.monster/" class="person-sprite" aria-label="Han Muchen personal site">
-    <img src="/static/shark.png" alt="" class="sprite sprite-shark">
-  </a>
-  <p class="person-text">
-    <a href="https://miranda.φ.monster/"><strong>Han Muchen</strong></a>
-    <span class="meta">Co-founder &amp; Founding Researcher</span>
-  </p>
-</div>
-
 ## On the name
 
 **Φ** is a sword and a shield.

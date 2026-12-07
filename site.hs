@@ -1,5 +1,5 @@
 --------------------------------------------------------------------------------
--- site.hs — Hakyll generator for Φ(fight) Research.
+-- site.hs — Hakyll generator for Φ the monster.
 --
 -- Build:    nix-shell --run "runghc site.hs build"
 -- Watch:    nix-shell --run "runghc site.hs watch"
@@ -31,8 +31,7 @@ main = hakyll $ do
 
     match "templates/*" $ compile templateBodyCompiler
 
-    -- Home page. People bios live on their own personal subdomains
-    -- (lyrica.φ.monster, miranda.φ.monster); the fighters link out directly.
+    -- Home page.
     match "content/index.md" $ do
         route   $ constRoute "index.html"
         compile $ pandocCompiler
@@ -42,6 +41,6 @@ main = hakyll $ do
 
 siteCtx :: Context String
 siteCtx =
-    constField "site_title"  "Φ(fight) Research"             `mappend`
+    constField "site_title"  "Φ the monster"                 `mappend`
     constField "site_domain" "Φ.monster"                     `mappend`
     defaultContext

@@ -4,4 +4,6 @@
 
 > *physical AI fight the monster.*
 
-Source for the Φ the monster website, served at <https://φ.monster> via GitHub Pages. Built with [Hakyll](https://jaspervdj.be/hakyll/).
+Source of <https://φ.monster>.
+
+Everything published is in `site/`: plain static files, no build step. Pushing to `main` publishes it through GitHub Pages.

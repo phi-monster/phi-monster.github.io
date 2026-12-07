@@ -1,5 +1,7 @@
 name: Deploy
 
+# The site is plain static files in site/. There is no build step.
+
 on:
   push:
     branches: [main]
@@ -15,47 +17,19 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Set up GHC and cabal
-        uses: haskell-actions/setup@v2
-        with:
-          ghc-version: '9.6.6'
-          cabal-version: '3.10.3.0'
-
-      - name: Cache cabal store
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.cabal/store
-            dist-newstyle
-          key: ${{ runner.os }}-cabal-${{ hashFiles('site.cabal') }}
-          restore-keys: |
-            ${{ runner.os }}-cabal-
-
-      - name: Build site generator
-        run: |
-          cabal update
-          cabal build site
-
-      - name: Generate site
-        run: cabal run site -- build
-
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: _site
-
   deploy:
-    needs: build
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/checkout@v4
+
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

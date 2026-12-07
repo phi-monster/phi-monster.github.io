@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Φ the monster</title>
+<meta name="description" content="Body Brain. One brain for every robot body. Any body. Any model. Any task.">
+<link rel="canonical" href="https://xn--7xa.monster/">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:title" content="Φ the monster">
+<meta property="og:description" content="Body Brain. One brain for every robot body.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://xn--7xa.monster/">
+<meta property="og:image" content="https://xn--7xa.monster/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0c0a09">
+<style>
+  :root {
+    --bg: #0c0a09; --fg: #e9e2d3; --dim: #8b8479; --ember: #ff6224;
+    --serif: Didot, "Bodoni 72", "Bodoni MT", "Playfair Display", Georgia, serif;
+    --sans: system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --edge: clamp(22px, 4vw, 60px);
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; min-height: 100vh; min-height: 100svh;
+    display: grid; grid-template-rows: auto 1fr auto; grid-template-columns: minmax(0, 1fr);
+    background: var(--bg); color: var(--fg);
+    font-family: var(--sans); font-size: 16px; line-height: 1.5;
+    -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
+  a { color: inherit; text-decoration: none; }
+  svg { display: block; }
+  [hidden] { display: none !important; }
+
+  .stage {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(46% 56% at 69% 56%, rgba(255, 98, 36, .085), transparent 72%),
+      radial-gradient(80% 90% at 69% 62%, rgba(233, 226, 211, .04), transparent 75%);
+  }
+  .stage canvas { display: block; width: 100%; height: 100%; }
+  header, main, footer { position: relative; z-index: 1; }
+
+  header { display: flex; justify-content: space-between; align-items: center; padding: clamp(18px, 2.4vw, 34px) var(--edge); }
+  .lockup { display: inline-flex; align-items: center; gap: 8px; }
+  .lockup svg { width: 38px; height: 38px; }
+  .lockup span { font-family: var(--serif); font-size: 24px; letter-spacing: .005em; }
+  .mono { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
+  .mono a:hover { color: var(--fg); }
+
+  main { display: grid; align-content: center; padding: 0 var(--edge); }
+  .pitch { max-width: min(46vw, 640px); }
+  .kicker { display: flex; align-items: center; gap: 12px; margin: 0 0 clamp(18px, 2.6vh, 30px); }
+  .kicker b { font-weight: 500; color: var(--fg); }
+  .gem { width: 8px; height: 8px; background: var(--ember); transform: rotate(45deg); box-shadow: 0 0 14px var(--ember); animation: beat 1.6s ease-in-out infinite; }
+  @keyframes beat { 50% { box-shadow: 0 0 4px var(--ember); opacity: .75; } }
+  #status { color: var(--dim); }
+  #status::before { content: "— "; }
+  #status:empty { display: none; }
+
+  h1 {
+    margin: 0; font-family: var(--serif); font-weight: 400;
+    font-size: clamp(44px, min(6.5vw, 11.8vh), 110px);
+    line-height: 1.02; letter-spacing: -.012em;
+  }
+  h1 span { display: block; transition: opacity .7s ease; }
+  .live h1 span { opacity: .28; }
+  .live h1 span.on { opacity: 1; }
+
+  .lead { margin: clamp(22px, 3.4vh, 38px) 0 0; max-width: 30em; font-size: clamp(16px, 1.25vw, 18.5px); line-height: 1.6; color: rgba(233, 226, 211, .84); }
+  .lead .quiet { color: var(--dim); white-space: nowrap; }
+  form { margin: clamp(20px, 3vh, 34px) 0 0; max-width: 28em; }
+  form .row { display: flex; border-bottom: 1px solid rgba(233, 226, 211, .45); transition: border-color .2s; }
+  form .row:focus-within, form.bad .row { border-color: var(--ember); }
+  form.busy { opacity: .5; pointer-events: none; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+  .count.ok { margin-top: clamp(20px, 3vh, 34px); max-width: 28em; padding: 13px 0; border-bottom: 1px solid var(--ember); font-family: var(--sans); font-size: 16px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--fg); }
+  .count.ok::before { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 12px 2px 2px; background: var(--ember); transform: rotate(45deg); }
+  input { flex: 1 1 0; width: 0; min-width: 0; padding: 13px 0; background: none; border: 0; outline: 0; color: var(--fg); font: inherit; font-size: 16px; }
+  input::placeholder { color: var(--dim); }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  form button { padding: 13px 0 13px 16px; font-size: 16px; font-weight: 600; white-space: nowrap; }
+  form button i { font-style: normal; color: var(--ember); margin-left: 4px; display: inline-block; transition: transform .2s; }
+  form button:hover i { transform: translateX(4px); }
+  .count { margin: 10px 0 0; min-height: 1.4em; }
+
+  footer { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 20px; padding: clamp(16px, 2.2vw, 30px) var(--edge); }
+  footer > :last-child { justify-self: end; }
+  .bodies { display: flex; gap: clamp(10px, 1.6vw, 26px); }
+  .bodies button { padding: 6px 0; font-family: var(--mono); font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); border-bottom: 1px solid transparent; transition: color .2s, border-color .2s; }
+  .bodies button:hover { color: var(--fg); }
+  .bodies button.on { color: var(--fg); border-bottom-color: var(--ember); }
+
+  @media (max-width: 820px) {
+    body { grid-template-rows: auto auto 1fr auto; }
+    header { order: 1; } .stage { order: 2; } main { order: 3; } footer { order: 4; }
+    .stage { position: relative; inset: auto; height: 44vh; height: 44svh;
+      background: radial-gradient(70% 70% at 50% 58%, rgba(255, 98, 36, .085), transparent 72%);
+      -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
+    main { align-content: start; padding-top: 6px; }
+    .pitch { max-width: none; }
+    footer { grid-template-columns: 1fr; gap: 12px; justify-items: start; }
+    footer > :last-child { justify-self: start; }
+    .bodies { order: -1; flex-wrap: wrap; row-gap: 2px; column-gap: 16px; }
+  }
+  .still * { transition: none !important; }
+  .og form, .og footer, .og header .mono, .og .count { visibility: hidden; } .og h1 span { opacity: 1 !important; }
+  @media (max-width: 480px) {
+    form { display: flex; flex-direction: column; }
+    form .row { display: contents; }
+    form .row input { order: 1; flex: none; width: 100%; border-bottom: 1px solid rgba(233, 226, 211, .45); }
+    form .row input:focus { border-color: var(--ember); }
+    form .row button { order: 2; padding: 16px 0 0; text-align: left; }
+    .kicker { flex-wrap: wrap; row-gap: 2px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .gem { animation: none; } }
+</style>
+<noscript><style>form, .bodies { display: none; }</style></noscript>
+</head>
+<body>
+<div class="stage" aria-hidden="true"><canvas id="scene"></canvas></div>
+
+<header>
+  <a class="lockup" href="/" aria-label="Φ the monster">
+    <svg viewBox="0 0 200 200" aria-hidden="true"><mask id="m1"><rect width="200" height="200" fill="#fff"/><path d="M91.5,34.5 L108.5,34.5 L108.5,81.54 C108.5,136.42 104.675,173.7384 100,191.3 C95.325,173.7384 91.5,136.42 91.5,81.54 Z" fill="#000" stroke="#000" stroke-width="9" stroke-linejoin="miter"/></mask><path d="M52,52 L100,40 L148,52 L148,84.98 C148,119.5508 124,140.6774 100,149 C76,140.6774 52,119.5508 52,84.98 Z" fill="none" stroke="currentColor" stroke-width="11" stroke-linejoin="miter" stroke-miterlimit="6" mask="url(#m1)"/><path d="M91.5,34.5 L108.5,34.5 L108.5,81.54 C108.5,136.42 104.675,173.7384 100,191.3 C95.325,173.7384 91.5,136.42 91.5,81.54 Z" fill="currentColor"/><rect x="96.7" y="17" width="6.6" height="18" fill="currentColor"/><path d="M100,8.5 L106.63,17 L100,25.5 L93.37,17 Z" fill="currentColor"/></svg>
+    <span>the monster</span>
+  </a>
+  <div class="mono"><a href="https://x.com/Y_lyrica">Demos on X ↗</a></div>
+</header>
+
+<main>
+  <section class="pitch">
+    <p class="kicker mono"><span class="gem"></span><b>Body Brain</b><span id="status"></span></p>
+    <h1><span class="on">Any body.</span><span>Any model.</span><span>Any task.</span></h1>
+    <p class="lead">One brain for every robot. The robot measures its own body, then any vision-language model can put it to work. No robot data. <span class="quiet">For work. For combat.</span></p>
+    <form id="access" novalidate>
+      <div class="row">
+        <input type="email" name="email" placeholder="Email" autocomplete="email" aria-label="Email" required>
+        <button type="submit">Notify me at launch <i>→</i></button>
+      </div>
+      <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    </form>
+    <p class="mono count" id="count" aria-live="polite"></p>
+  </section>
+</main>
+
+<footer>
+  <span class="mono">physical AI fight the monster.</span>
+  <nav class="bodies" id="bodies" aria-label="Robot bodies"></nav>
+  <a class="mono" href="mailto:general@xn--7xa.monster">general@φ.monster</a>
+</footer>
+
+<script>
+(() => {
+'use strict';
+// Sign-up. ENDPOINT is the launch-list service; if it is ever emptied the form falls back to an email.
+const ENDPOINT = 'https://api.xn--7xa.monster/';
+const form = document.getElementById('access'), note = document.getElementById('count');
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  const email = form.email.value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { form.classList.add('bad'); form.email.focus(); return; }
+  form.classList.remove('bad');
+  if (!ENDPOINT) {
+    location.href = 'mailto:general@xn--7xa.monster?subject=' + encodeURIComponent('Launch list') + '&body=' + encodeURIComponent(email);
+    return;
+  }
+  form.classList.add('busy');
+  try {
+    const r = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, website: form.website.value }) });
+    if (!r.ok) throw new Error(r.status);
+    form.hidden = true; note.classList.add('ok'); note.textContent = 'You are on the list.';
+  } catch (err) { note.textContent = 'Could not send. Write to general@φ.monster'; }
+  form.classList.remove('busy');
+});
+// the number is shown only once it passes 100; below that the service does not reveal it
+if (ENDPOINT) fetch(ENDPOINT).then(r => r.json()).then(d => { if (d.count >= 100 && !note.textContent) note.textContent = d.count.toLocaleString('en-US') + ' on the list'; }).catch(() => {});
+
+const cv = document.getElementById('scene'), g = cv.getContext('2d'), stage = cv.parentElement;
+// the URL switches below (b, hold, ff, mx, still, og) are for local testing only and do nothing on the live site
+const q = new URLSearchParams(location.protocol === 'file:' || location.hostname === 'localhost' ? location.search : '');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mobileMQ = matchMedia('(max-width: 820px)');
+const FG = '233,226,211', EM = '255,98,36';
+const sin = Math.sin, cos = Math.cos, PI = Math.PI;
+const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const mul = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const len = a => Math.hypot(a[0], a[1], a[2]);
+const norm = a => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const sm = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+
+// two-bone inverse kinematics: shoulder S, target T, link lengths, and a hint for where the elbow points
+function ik(S, T, l1, l2, pole) {
+  const d = sub(T, S); let L = len(d);
+  const dir = L > 1e-6 ? mul(d, 1 / L) : [0, -1, 0];
+  L = clamp(L, Math.abs(l1 - l2) + 0.01, l1 + l2 - 0.004);
+  const a = (l1 * l1 - l2 * l2 + L * L) / (2 * L), h = Math.sqrt(Math.max(l1 * l1 - a * a, 0));
+  let p = sub(pole, mul(dir, dot(pole, dir)));
+  if (len(p) < 1e-4) p = cross(dir, [0, 0, 1]);
+  p = norm(p);
+  return [add(add(S, mul(dir, a)), mul(p, h)), add(S, mul(dir, L))];
+}
+
+// a rig is rebuilt every frame: points, bones [i, j, group], joints [i, group], rings
+function rig() {
+  const P = [], B = [], J = [], R = [], LB = {};
+  const m = {
+    P, B, J, R, LB,
+    p(v) { P.push(v); return P.length - 1; },
+    b(i, j, k, ty) { B.push([i, j, k, ty || 0]); if (LB[k] === undefined) LB[k] = B.length - 1; },
+    mark(k) { LB[k] = B.length - 1; },
+    j(i, k) { J.push([i, k]); },
+    poly(pts, k, closed, ty) {
+      const id = pts.map(v => m.p(v));
+      for (let i = 0; i < id.length - 1; i++) m.b(id[i], id[i + 1], k, ty);
+      if (closed) m.b(id[id.length - 1], id[0], k, ty);
+      return id;
+    },
+    prism(pts, k, off) {
+      const a = m.poly(pts.map(v => add(v, off)), k, true), b = m.poly(pts.map(v => sub(v, off)), k, true);
+      a.forEach((i, n) => m.b(i, b[n], k));
+    },
+    octa(c, rx, ry, rz, k) {
+      const t = m.p(add(c, [0, ry, 0])), u = m.p(sub(c, [0, ry, 0])), e = [[rx, 0, 0], [0, 0, rz], [-rx, 0, 0], [0, 0, -rz]].map(o => m.p(add(c, o)));
+      e.forEach((i, n) => { m.b(t, i, k); m.b(u, i, k); m.b(i, e[(n + 1) % 4], k); });
+    },
+    limb(S, T, l1, l2, pole, k1, k2) {
+      if (k2 === undefined) k2 = k1;
+      const [E, H] = ik(S, T, l1, l2, pole);
+      const a = m.p(S), b = m.p(E), c = m.p(H);
+      m.b(a, b, k1, 1); m.b(b, c, k2, 1); m.j(a, k1); m.j(b, k1); m.j(c, k2);
+      return [E, H];
+    },
+    fork(E, H, k, s) {
+      const d = norm(sub(H, E)); let p = cross(d, [0, 0, 1]);
+      if (len(p) < 1e-3) p = [1, 0, 0];
+      p = mul(norm(p), s * 0.5);
+      const a = add(H, p), b = sub(H, p);
+      m.poly([add(a, mul(d, s)), a, b, add(b, mul(d, s))], k, false);
+    },
+    ring(c, r, u, v, k) { R.push({ c, r, u, v, k }); }
+  };
+  return m;
+}
+const diamond = (c, r) => [[c[0] + r, c[1], c[2]], [c[0], c[1], c[2] + r], [c[0] - r, c[1], c[2]], [c[0], c[1], c[2] - r]];
+
+// ---------------------------------------------------------------- bodies
+function humanoid(e) {
+  const m = rig(), t = e.t, s = sin(t * 1.1) * 0.012;
+  const SR = [0.21 + s, 1.42, 0], SL = [-0.21 + s, 1.42, 0], pel = [s * 0.5, 0.95, 0];
+  m.prism([SL, SR, [0.17 + s, 1.14, 0], pel, [-0.17 + s, 1.14, 0]], 0, [0, 0, 0.07]);
+  m.poly([[-0.13, 0.93, 0], [0.13, 0.93, 0]], 0, false); m.mark(0);
+  const look = e.task * clamp(e.target[0] * 0.12, -0.05, 0.05), nod = e.ex[1] * sin(t * 10) * 0.05;
+  const hc = [s + look + nod, 1.63, 0.02];
+  m.poly([[s, 1.42, 0], [hc[0], hc[1] - 0.11, hc[2]]], 1, false);
+  m.octa(hc, 0.08, 0.11, 0.09, 1);
+  [[SR, 1, 2], [SL, -1, 3]].forEach(([S, sd, k]) => {
+    let T = add(S, [sd * 0.07, -0.5, 0.08]);
+    T = add(T, mul([sd * 0.25, 0.36 + 0.12 * sin(t * 9), 0.26 + 0.1 * cos(t * 9)], e.ex[k]));
+    if (sd === 1) T = mix(T, e.target, e.task);
+    m.limb(S, T, 0.3, 0.29, [sd * 0.35, -0.1, -1], k);
+  });
+  [[1, 4], [-1, 5]].forEach(([sd, k]) => {
+    const T = add([sd * 0.12, 0.05, 0], mul([0, 0.22 + 0.05 * sin(t * 9), 0.2 * cos(t * 4.5)], e.ex[k]));
+    const [, H] = m.limb([sd * 0.11, 0.93, 0], T, 0.46, 0.46, [0, 0, 1], k);
+    m.poly([H, add(H, [0, -0.03, 0.16])], k, false, 1);
+  });
+  m.core = [s, 1.26, 0];
+  return m;
+}
+
+function quadruped(e) {
+  const m = rig(), t = e.t, y = 0.5 + sin(t * 2.2) * 0.008 + e.task * Math.abs(sin(t * 9)) * 0.012, hx = 0.33, hz = 0.13;
+  const c = [[hx, y, hz], [hx, y, -hz], [-hx, y, -hz], [-hx, y, hz]];
+  m.prism(c, 0, [0, 0.065, 0]);
+  const nod = e.ex[1] * sin(t * 10) * 0.06;
+  const lz = e.task * clamp(e.target[2] * 0.6, -0.14, 0.14), ly = e.task * clamp((e.target[1] - 0.62) * 0.6, -0.07, 0.1);
+  const hd = [hx + 0.11, y + 0.11 + nod + ly, lz];
+  m.poly([[hx, y, 0], hd, [hx + 0.24, y + 0.06 + nod + ly * 1.4, lz * 1.5]], 1, false, 1); m.j(m.P.length - 2, 1);
+  c.forEach((h, k) => {
+    const ph = t * 9 + (k % 2 ? PI : 0);
+    let T = [h[0] + 0.02 + cos(ph) * 0.06 * e.task, 0.02 + Math.max(0, sin(ph)) * 0.07 * e.task, h[2] * 1.15];
+    T = add(T, mul([0.1 * cos(t * 9), 0.15 + 0.05 * sin(t * 9), 0], e.ex[2 + k]));
+    m.limb(h, T, 0.27, 0.27, [-1, 0, 0], 2 + k);
+  });
+  m.core = [0, y, 0];
+  return m;
+}
+
+function drone(e) {
+  const m = rig(), t = e.t, st = e.st;
+  if (!st.pos) { st.pos = [0, 1, 0]; st.ang = [0, 0, 0, 0]; }
+  const des = mix([0, 1, 0], e.target, e.task);
+  st.pos = mix(st.pos, des, 1 - Math.exp(-e.dt * 2.6));
+  const vel = mul(sub(des, st.pos), 2.6);
+  const roll = clamp(-vel[0] * 0.9, -0.4, 0.4) + e.ex[1] * 0.3 * sin(t * 8), pitch = clamp(vel[2] * 0.9, -0.4, 0.4) + e.ex[0] * 0.22 * sin(t * 9);
+  let u = [cos(roll), sin(roll), 0], n = [-sin(roll), cos(roll), 0], w = [0, 0, 1];
+  const w2 = sub(mul(w, cos(pitch)), mul(n, sin(pitch))); n = add(mul(w, sin(pitch)), mul(n, cos(pitch))); w = w2;
+  const pos = add(st.pos, [0, sin(t * 2.3) * 0.012, 0]);
+  const L = (x, y, z) => add(add(add(pos, mul(u, x)), mul(n, y)), mul(w, z));
+  m.prism([L(0.1, 0, 0), L(0, 0, 0.1), L(-0.1, 0, 0), L(0, 0, -0.1)], 0, mul(n, 0.03));
+  m.poly([L(0.08, -0.02, 0), L(0.15, -0.16, 0)], 0, false); m.poly([L(-0.08, -0.02, 0), L(-0.15, -0.16, 0)], 0, false);
+  m.poly([L(0, -0.03, 0.06), L(0, -0.1, 0.1)], 0, false);
+  [[1, 1], [1, -1], [-1, -1], [-1, 1]].forEach(([sx, sz], k) => {
+    const M = L(sx * 0.3, 0, sz * 0.3), top = L(sx * 0.3, 0.035, sz * 0.3);
+    m.poly([L(sx * 0.07, 0, sz * 0.07), M], 1, false, 1);
+    st.ang[k] += e.dt * 34 * Math.max(e.kn[2 + k], e.ex[2 + k]) * (k % 2 ? -1 : 1);
+    const a = st.ang[k], d = add(mul(u, cos(a) * 0.135), mul(w, sin(a) * 0.135));
+    m.poly([add(top, d), sub(top, d)], 2 + k, false); m.j(m.p(M), 2 + k);
+    m.ring(top, 0.145, u, w, 2 + k);
+  });
+  m.core = pos; m.drop = true;
+  return m;
+}
+
+function dualArm(e) {
+  const m = rig(), t = e.t;
+  m.poly(diamond([0, 0, 0], 0.3), 0, true); m.prism(diamond([0, 0.475, 0], 0.07), 0, [0, 0.475, 0]);
+  m.prism([[-0.2, 0.95, 0], [0.2, 0.95, 0], [0.2, 1.33, 0], [-0.2, 1.33, 0]], 0, [0, 0, 0.09]);
+  const pan = e.ex[1] * sin(t * 9) * 0.07 + e.task * clamp(e.target[0] * 0.2, -0.05, 0.05);
+  m.poly([[0, 1.33, 0], [0, 1.45, 0]], 1, false);
+  m.prism([[-0.12 + pan, 1.45, 0.03], [0.12 + pan, 1.45, 0.03], [0.12 + pan, 1.56, 0.03], [-0.12 + pan, 1.56, 0.03]], 1, [0, 0, 0.05]);
+  [[1, 2], [-1, 3]].forEach(([sd, k]) => {
+    let T = [sd * 0.27, 0.86, 0.36];
+    T = add(T, mul([sd * 0.1 * cos(t * 8), 0.22 + 0.1 * sin(t * 8), 0.08], e.ex[k]));
+    T = mix(T, add(e.target, [sd * 0.07, 0, 0]), e.task);
+    const [E, H] = m.limb([sd * 0.2, 1.28, 0.02], T, 0.36, 0.34, [sd, -0.2, -0.6], k);
+    m.fork(E, H, k, 0.08);
+  });
+  m.core = [0, 1.14, 0];
+  return m;
+}
+
+function arm(e) {
+  const m = rig(), t = e.t, S = [0, 0.28, 0];
+  m.poly(diamond([0, 0, 0], 0.22), 0, true); m.poly(diamond([0, 0, 0], 0.1), 0, true); m.poly([[0, 0, 0], S], 0, false, 1);
+  let T = [0.45, 0.62, 0.25];
+  T = add(T, mul([-0.3 + 0.1 * cos(t * 7), 0.12 * sin(t * 8), -0.3 * sin(t * 6)], e.ex[1]));
+  T = add(T, mul([0.05, 0.3 * sin(t * 8), 0.1], e.ex[2]));
+  T = add(T, mul([0.12 * cos(t * 10), 0.1 * sin(t * 10), 0.1 * sin(t * 7)], e.ex[3]));
+  T = mix(T, e.target, e.task);
+  const [E, H] = m.limb(S, T, 0.5, 0.46, [0, 1, 0], 1, 2);
+  const tip = add(H, mul(norm(sub(H, E)), 0.1));
+  m.poly([H, tip], 3, false, 1); m.fork(H, tip, 3, 0.085);
+  m.core = [0, 0.28, 0];
+  return m;
+}
+
+function diy(e) {
+  const m = rig(), t = e.t, st = e.st, x = e.task * sin(t * 1.3) * 0.08;
+  st.wa = (st.wa || 0) + e.dt * (e.ex[1] * 14 + e.task * cos(t * 1.3) * 1.5);
+  m.prism([[0.22 + x, 0.13, 0.15], [0.22 + x, 0.13, -0.15], [-0.22 + x, 0.13, -0.15], [-0.22 + x, 0.13, 0.15]], 0, [0, 0.028, 0]);
+  [[1, 1], [1, -1], [-1, -1], [-1, 1]].forEach(([sx, sz]) => {
+    const c = [sx * 0.16 + x, 0.07, sz * 0.175], d = [cos(st.wa) * 0.07, sin(st.wa) * 0.07, 0];
+    m.ring(add(c, [0, 0, 0.02]), 0.07, [1, 0, 0], [0, 1, 0], 1); m.ring(sub(c, [0, 0, 0.02]), 0.07, [1, 0, 0], [0, 1, 0], 1); m.poly([add(c, d), sub(c, d)], 1, false);
+  });
+  const pan = e.ex[2] * sin(t * 9) * 1.1, cb = [sin(pan) * 0.07, 0, cos(pan) * 0.07], top = [-0.15 + x, 0.45, 0];
+  m.poly([[-0.15 + x, 0.13, 0], top], 2, false); m.poly([add(top, cb), sub(top, cb)], 2, false); m.j(m.P.length - 3, 2);
+  let T = [0.36 + x, 0.3, 0.05];
+  T = add(T, mul([-0.1 + 0.06 * cos(t * 9), 0.1 + 0.06 * sin(t * 9), 0.1 * sin(t * 6)], e.ex[3]));
+  T = mix(T, add(e.target, [x, 0, 0]), e.task);
+  const [E, H] = m.limb([0.1 + x, 0.13, 0], T, 0.23, 0.21, [0, 1, 0], 3);
+  m.fork(E, H, 3, 0.05);
+  m.core = [x, 0.13, 0];
+  return m;
+}
+
+function yours(e) {
+  const m = rig(), t = e.t, st = e.st, n = st.n, h = st.h + sin(t * 2) * 0.008, hips = [];
+  for (let i = 0; i < n; i++) { const a = st.rot + i * 2 * PI / n; hips.push([st.r0 * cos(a), h, st.r0 * sin(a)]); }
+  m.prism(hips, 0, [0, 0.035, 0]);
+  hips.forEach((S, i) => {
+    m.poly([[0, h, 0], S], 0, false);
+    const a = st.rot + i * 2 * PI / n, out = [cos(a), 0, sin(a)], tan = [-sin(a), 0, cos(a)], ph = t * 7 + i * 2.4;
+    const foot = [st.r1 * cos(a), 0.02, st.r1 * sin(a)], l = len(sub(S, foot)) * 0.62;
+    let T = add(foot, add([0, Math.max(0, sin(ph)) * 0.09 * e.task, 0], mul(tan, cos(ph) * 0.05 * e.task)));
+    T = add(T, mul(add(mul(out, 0.12 * cos(t * 8)), [0, 0.16 + 0.06 * sin(t * 8), 0]), e.ex[1 + i]));
+    m.limb(S, T, l, l, add(mul(out, 0.4), [0, 1, 0]), 1 + i);
+  });
+  for (let j = 0; j < st.arms; j++) {
+    const sd = j ? -1 : 1, k = 1 + n + j, S = [st.arms > 1 ? sd * 0.08 : 0, h + 0.02, 0.04];
+    let T = add(S, [sd * 0.16, 0.3, 0.26]);
+    T = add(T, mul([0.12 * cos(t * 8), 0.14 * sin(t * 8), 0.1], e.ex[k]));
+    T = mix(T, add(e.target, [sd * 0.05, 0, 0]), e.task);
+    const [E, H] = m.limb(S, T, 0.3, 0.27, [sd * 0.6, 0.2, -1], k);
+    m.fork(E, H, k, 0.06);
+  }
+  m.core = [0, h, 0];
+  return m;
+}
+function newYours(b) {
+  const r = Math.random, st = b.st;
+  st.n = 3 + Math.floor(r() * 4); st.h = 0.42 + r() * 0.25; st.r0 = 0.15 + r() * 0.1; st.r1 = st.r0 + 0.3 + r() * 0.2;
+  st.arms = 1 + Math.floor(r() * 2); st.rot = r() * PI;
+  b.groups = 1 + st.n + st.arms; b.reach = [0, st.h + 0.36, 0.3];
+}
+
+const BODIES = [
+  { name: 'Humanoid',  build: humanoid,  groups: 6, cy: 0.90, dist: 2.42, size: 0.90, reach: [0.28, 1.15, 0.32], rmax: 0.42 },
+  { name: 'Quadruped', build: quadruped, groups: 6, cy: 0.33, dist: 1.95, size: 0.50, reach: [0.6, 0.6, 0],      rmax: 0.22, cx: 0.06 },
+  { name: 'Drone',     build: drone,     groups: 6, cy: 0.74, dist: 1.85, size: 0.50, reach: [0, 1.0, 0],        rmax: 0.42, ph: 0.42 },
+  { name: 'Dual arm',  build: dualArm,   groups: 4, cy: 0.78, dist: 2.40, size: 0.80, reach: [0, 0.95, 0.42],    rmax: 0.30 },
+  { name: 'Arm',       build: arm,       groups: 4, cy: 0.48, dist: 2.00, size: 0.60, reach: [0.42, 0.6, 0.25],  rmax: 0.42, cx: 0.16 },
+  { name: 'DIY',       build: diy,       groups: 4, cy: 0.2, dist: 1.25, size: 0.30, reach: [0.36, 0.3, 0.05],  rmax: 0.16, cx: 0.05 },
+  { name: 'Yours',     build: yours,     groups: 6, cy: 0.42, dist: 1.95, size: 0.60, reach: [0, 0.95, 0.3],     rmax: 0.30, enter: newYours },
+];
+BODIES.forEach(b => { b.st = {}; });
+
+// ---------------------------------------------------------------- stage, camera, state
+let W = 0, H = 0, dpr = 1, ox = 0, oy = 0, f = 1, mobile = false;
+function resize() {
+  const r = stage.getBoundingClientRect(); mobile = mobileMQ.matches;
+  dpr = Math.min(window.devicePixelRatio || 1, 2); W = r.width; H = r.height;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  ox = W * (mobile ? 0.5 : 0.69); oy = H * (mobile ? 0.6 : 0.57); f = H * (mobile ? 0.84 : 0.9);
+  if (!mobile) f = Math.min(f, W * 0.56);
+}
+const cam = { cx: 0, cy: 0, dist: 1, ph: 0.17 }; let camFrom = { cx: 0, cy: 0.9, dist: 2.6, ph: 0.17 };
+let C, Fw, Rt, Up, yaw = 0.35;
+function setCam() {
+  const ph = cam.ph, L = [cam.cx, cam.cy, 0];
+  C = add(L, [cam.dist * sin(yaw) * cos(ph), cam.dist * sin(ph), cam.dist * cos(yaw) * cos(ph)]);
+  Fw = norm(sub(L, C)); Rt = norm(cross(Fw, [0, 1, 0])); Up = cross(Rt, Fw);
+}
+function pr(p) { const v = sub(p, C), z = Math.max(dot(v, Fw), 0.05); return [ox + f * dot(v, Rt) / z, oy - f * dot(v, Up) / z, z]; }
+function unproject(sx, sy, Q) {
+  const d = norm(add(add(mul(Rt, (sx - ox) / f), mul(Up, (oy - sy) / f)), Fw));
+  return add(C, mul(d, dot(sub(Q, C), Fw) / dot(d, Fw)));
+}
+
+const D = { morph: 1.2, model: 1.9, task: 5.2 };
+const calibLen = b => 0.25 + b.groups * 0.34 + 0.8;
+let cur = clamp(parseInt(q.get('b') || '0', 10) || 0, 0, BODIES.length - 1), phase = 'morph', tp = 0, T = 0, last = 0;
+let snap = [], snapCore = [0, 0.9, 0], tg = null, mouse = null, lastMove = -1e9, lastFrame = null;
+const hold = q.get('hold'); let ffwd = false;
+
+const h1 = [...document.querySelectorAll('h1 span')], statusEl = document.getElementById('status'), nav = document.getElementById('bodies');
+BODIES.forEach((b, i) => { const el = document.createElement('button'); el.type = 'button'; el.textContent = b.name; el.onclick = () => go(i); nav.appendChild(el); });
+const navBtns = [...nav.children];
+let uiKey = '';
+function ui(line, text) {
+  const key = line + '|' + text + '|' + cur; if (key === uiKey) return; uiKey = key;
+  h1.forEach((s, i) => s.classList.toggle('on', i === line)); statusEl.textContent = text;
+  navBtns.forEach((b, i) => b.classList.toggle('on', i === cur));
+}
+function go(i) {
+  if (lastFrame) { snap = lastFrame.B.map(b => [lastFrame.P[b[0]], lastFrame.P[b[1]]]); snapCore = lastFrame.core; }
+  camFrom = { cx: cam.cx, cy: cam.cy, dist: cam.dist, ph: cam.ph }; cur = i; phase = 'morph'; tp = 0; tg = null;
+  const b = BODIES[cur]; b.st = {}; if (b.enter) b.enter(b);
+}
+addEventListener('pointermove', e => { const r = stage.getBoundingClientRect(); mouse = [e.clientX - r.left, e.clientY - r.top]; lastMove = T; }, { passive: true });
+
+// ---------------------------------------------------------------- drawing helpers
+function seg(a, b, color, alpha, lw, dash, glow) {
+  g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]);
+  g.strokeStyle = `rgba(${color},${alpha})`; g.lineWidth = lw; g.setLineDash(dash || []);
+  if (glow) { g.shadowColor = `rgba(${EM},.9)`; g.shadowBlur = glow; }
+  g.stroke(); if (glow) g.shadowBlur = 0;
+}
+// a limb link drawn as a slender octahedron, always turned to face the camera
+function bone(A, Bp, a, b, ty, wf, color, alpha, lw, dash, glow) {
+  if (!ty || wf < 0.03) return seg(a, b, color, alpha, lw, dash, glow);
+  const d = sub(Bp, A), L = len(d) || 1e-6, dir = mul(d, 1 / L); let u = cross(dir, Fw);
+  if (len(u) < 1e-3) return seg(a, b, color, alpha, lw, dash, glow);
+  u = norm(u); const v = cross(dir, u), w = L * 0.105 * wf, c = add(A, mul(d, 0.17));
+  const qd = [add(c, mul(u, w)), add(c, mul(v, w)), sub(c, mul(u, w)), sub(c, mul(v, w))].map(pr);
+  g.beginPath();
+  qd.forEach(p => { g.moveTo(a[0], a[1]); g.lineTo(p[0], p[1]); g.lineTo(b[0], b[1]); });
+  g.moveTo(qd[0][0], qd[0][1]); for (let i = 1; i < 4; i++) g.lineTo(qd[i][0], qd[i][1]); g.closePath();
+  g.strokeStyle = `rgba(${color},${alpha})`; g.lineWidth = lw * 0.82; g.setLineDash(dash || []); g.lineJoin = 'bevel';
+  if (glow) { g.shadowColor = `rgba(${EM},.9)`; g.shadowBlur = glow; }
+  g.stroke(); if (glow) g.shadowBlur = 0;
+}
+function gem(p, r, color, alpha, glow, hollow) {
+  g.beginPath(); g.moveTo(p[0], p[1] - r); g.lineTo(p[0] + r, p[1]); g.lineTo(p[0], p[1] + r); g.lineTo(p[0] - r, p[1]); g.closePath();
+  if (glow) { g.shadowColor = `rgba(${EM},.95)`; g.shadowBlur = glow; }
+  if (hollow) { g.strokeStyle = `rgba(${color},${alpha})`; g.lineWidth = 1; g.setLineDash([]); g.stroke(); }
+  else { g.fillStyle = `rgba(${color},${alpha})`; g.fill(); }
+  if (glow) g.shadowBlur = 0;
+}
+function circle3(c, r, u, v, color, alpha, lw, dash) {
+  g.beginPath();
+  for (let i = 0; i <= 64; i++) { const a = i / 64 * 2 * PI, p = pr(add(c, add(mul(u, cos(a) * r), mul(v, sin(a) * r)))); i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); }
+  g.strokeStyle = `rgba(${color},${alpha})`; g.lineWidth = lw; g.setLineDash(dash || []); g.stroke();
+}
+function label(text, x, y, alpha, color, align) {
+  g.font = `500 ${mobile ? 9 : 10}px ui-monospace, "SF Mono", Menlo, Consolas, monospace`;
+  g.textAlign = align || 'left'; g.textBaseline = 'middle'; g.fillStyle = `rgba(${color || FG},${alpha})`; g.fillText(text, x, y);
+}
+
+// ---------------------------------------------------------------- frame
+function frame(now) {
+  const dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016; last = now; T += dt; tp += dt;
+  let body = BODIES[cur];
+  if (!reduce && phase !== hold) {
+    if (phase === 'morph' && tp > D.morph) { phase = 'calib'; tp = 0; }
+    else if (phase === 'calib' && tp > calibLen(body)) { phase = 'model'; tp = 0; }
+    else if (phase === 'model' && tp > D.model) { phase = 'task'; tp = 0; }
+    else if (phase === 'task' && tp > D.task) { go((cur + 1) % BODIES.length); body = BODIES[cur]; }
+  }
+  const G = body.groups, ex = new Array(G).fill(0), kn = new Array(G).fill(0);
+  if (phase === 'calib') for (let k = 0; k < G; k++) { const s = 0.25 + k * 0.34, u = (tp - s) / 0.5; if (u > 0 && u < 1) ex[k] = sin(PI * u); kn[k] = sm((tp - s - 0.32) / 0.25); }
+  else if (phase !== 'morph') kn.fill(1);
+  const task = phase === 'task' ? Math.min(sm(tp / 0.9), hold === 'task' ? 1 : sm((D.task - tp) / 0.7)) : 0;
+
+  // camera
+  const mu = phase === 'morph' ? sm(tp / D.morph) : 1;
+  cam.ph = camFrom.ph + ((body.ph || 0.17) - camFrom.ph) * mu; cam.cx = camFrom.cx + ((body.cx || 0) - camFrom.cx) * mu; cam.cy = camFrom.cy + (body.cy - camFrom.cy) * mu; cam.dist = camFrom.dist + (body.dist - camFrom.dist) * mu;
+  const par = mouse && !mobile ? (mouse[0] / W - 0.5) * 0.3 : 0;
+  yaw += ((0.42 + 0.5 * sin(T * 0.21) + par) - yaw) * Math.min(1, dt * 3);
+  setCam();
+
+  // target: the cursor if it moved lately, otherwise a slow wandering point
+  if (q.has('mx')) { mouse = [W * q.get('mx'), H * q.get('my')]; lastMove = T; }
+  const Q = body.reach, live = !!mouse && T - lastMove < 3 && !mobile;
+  let raw = live ? unproject(mouse[0], mouse[1], Q) : add(Q, [sin(T * 0.9) * body.rmax * 0.85, sin(T * 1.4 + 1) * body.rmax * 0.6, cos(T * 0.7) * body.rmax * 0.5]);
+  let off = sub(raw, Q); const ol = len(off); if (ol > body.rmax) off = mul(off, body.rmax / ol);
+  raw = add(Q, off); raw[1] = Math.max(raw[1], 0.06);
+  tg = tg ? mix(tg, raw, 1 - Math.exp(-dt * 7)) : raw;
+
+  const F = body.build({ t: T, dt, ex, kn, task, target: tg, st: body.st });
+  lastFrame = F;
+  const core = pr(F.core), nB = F.B.length;
+
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); g.lineCap = 'butt';
+  const lw = mobile ? 1.15 : 1.5;
+
+  // floor: range rings and a cross
+  const sz = body.size, fa = phase === 'morph' ? mu : 1;
+  [0.7, 1.4, 2.1].forEach((k, i) => circle3([0, 0, 0], sz * k, [1, 0, 0], [0, 0, 1], FG, [0.13, 0.085, 0.05][i] * fa, 1));
+  for (let i = 0; i < 24; i++) { const a = i / 24 * 2 * PI, d = [cos(a), 0, sin(a)]; seg(pr(mul(d, sz * 1.4)), pr(mul(d, sz * (i % 6 ? 1.46 : 1.56))), FG, 0.16 * fa, 1); }
+  seg(pr([-sz * 2.1, 0, 0]), pr([sz * 2.1, 0, 0]), FG, 0.05 * fa, 1); seg(pr([0, 0, -sz * 2.1]), pr([0, 0, sz * 2.1]), FG, 0.05 * fa, 1);
+  if (F.drop) { const fl = pr([F.core[0], 0, F.core[2]]); seg(core, fl, FG, 0.22 * fa, 1, [2, 5]); gem(fl, 3, FG, 0.4 * fa); }
+
+  // the model socket above the body, wired to the brain
+  const chip = [ox, H * (mobile ? 0.09 : 0.135)], cs = mobile ? 9 : 11;
+  let pc = -1;                                   // seconds since the last signal left the model
+  if (phase === 'model') pc = tp - 0.15; else if (phase === 'task') pc = (tp - 0.1) % 1.7;
+  const hot = phase === 'model' ? 1 : phase === 'task' ? 0.75 : 0.3;
+  seg([chip[0], chip[1] + cs], core, FG, 0.1 + 0.12 * hot, 1, [2, 5]);
+  g.setLineDash([]); g.strokeStyle = `rgba(${FG},${0.3 + 0.6 * hot})`; g.lineWidth = 1; g.strokeRect(chip[0] - cs, chip[1] - cs, cs * 2, cs * 2);
+  for (let i = -1; i <= 1; i++) {
+    const o = i * cs * 0.55, a = 0.3 + 0.5 * hot;
+    seg([chip[0] + o, chip[1] - cs], [chip[0] + o, chip[1] - cs - 4], FG, a, 1);
+    seg([chip[0] - cs, chip[1] + o], [chip[0] - cs - 4, chip[1] + o], FG, a, 1);
+    seg([chip[0] + cs, chip[1] + o], [chip[0] + cs + 4, chip[1] + o], FG, a, 1);
+  }
+  gem(chip, cs * 0.34, hot > 0.5 ? EM : FG, 0.35 + 0.65 * hot, hot > 0.5 ? 10 : 0);
+  label('ANY MODEL', chip[0] + cs + 14, chip[1], 0.35 + 0.5 * hot);
+  if (pc >= 0 && pc < 0.45) { const u = sm(pc / 0.45); gem([chip[0] + (core[0] - chip[0]) * u, chip[1] + cs + (core[1] - chip[1] - cs) * u], 3.4, EM, 1, 14); }
+
+  // bones
+  if (phase === 'morph') {
+    const N = Math.max(nB, snap.length);
+    for (let k = 0; k < N; k++) {
+      const from = snap[k] || [snapCore, snapCore], to = k < nB ? [F.P[F.B[k][0]], F.P[F.B[k][1]]] : [F.core, F.core];
+      const u = sm(clamp(mu * 1.5 - 0.5 * (k / N), 0, 1)), a = pr(mix(from[0], to[0], u)), b = pr(mix(from[1], to[1], u));
+      seg(a, b, FG, 0.75 - 0.4 * mu, lw, mu > 0.55 ? [3, 5] : null);
+    }
+    ui(0, 'unknown body');
+  } else {
+    let known = 0;
+    for (let k = 0; k < nB; k++) {
+      const [i, j, grp, ty] = F.B[k], A = F.P[i], Bp = F.P[j], a = pr(A), b = pr(Bp);
+      const da = clamp(1.12 - ((a[2] + b[2]) / 2 - cam.dist) * 0.45 / sz, 0.42, 1), kk = kn[grp], e = ex[grp];
+      if (kk >= 1) known++;
+      if (kk < 1) seg(a, b, FG, 0.3 * (1 - kk), lw * 0.8, [3, 5]);
+      if (kk > 0) bone(A, Bp, a, b, ty, sm(kk), FG, 0.92 * kk * da, lw);
+      if (e > 0) bone(A, Bp, a, b, ty, Math.max(sm(kk), e), EM, e, lw * 1.25, null, 12);
+      if (pc > 0.4) {                             // the signal running outward from the brain
+        let d0 = len(sub(A, F.core)), d1 = len(sub(Bp, F.core)), p0 = a, p1 = b;
+        if (d0 > d1) { [d0, d1] = [d1, d0]; p0 = b; p1 = a; }
+        const front = (pc - 0.4) * sz * 2.6, w = sz * 0.3, span = Math.max(d1 - d0, 1e-3);
+        const u1 = clamp((front - d0) / span, 0, 1), u0 = clamp((front - w - d0) / span, 0, 1);
+        if (u1 > u0) seg([p0[0] + (p1[0] - p0[0]) * u0, p0[1] + (p1[1] - p0[1]) * u0], [p0[0] + (p1[0] - p0[0]) * u1, p0[1] + (p1[1] - p0[1]) * u1], EM, phase === 'model' ? 1 : 0.7, lw * 1.3, null, 10);
+      }
+    }
+    F.R.forEach(r => { const kk = kn[r.k]; circle3(r.c, r.r, r.u, r.v, FG, kk < 1 ? 0.25 : 0.4, 1, kk < 1 ? [3, 5] : null); if (ex[r.k] > 0) circle3(r.c, r.r, r.u, r.v, EM, ex[r.k], 1.3); });
+    F.J.forEach(([i, grp]) => { const p = pr(F.P[i]), e = ex[grp]; if (e > 0) gem(p, 3.2 + 2.2 * e, EM, 1, 14); else gem(p, mobile ? 2.4 : 3, FG, kn[grp] >= 1 ? 0.95 : 0.35); });
+
+    // measured lengths, one per group
+    const placed = [], order = [...Array(G).keys()].sort((x, y) => ex[y] - ex[x]);
+    for (const k of order) {
+      const bi = F.LB[k]; if (bi === undefined) continue;
+      const e = ex[k], al = e > 0 ? 1 : kn[k] * (phase === 'calib' ? 0.6 : 0.34); if (al <= 0) continue;
+      const A = F.P[F.B[bi][0]], Bp = F.P[F.B[bi][1]], a = pr(A), b = pr(Bp), L = len(sub(A, Bp));
+      const v = e > 0 && kn[k] < 1 ? L * (1 + (1 - kn[k]) * 0.3 * sin(T * 70 + k * 2)) : L;
+      const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; let nx = -(b[1] - a[1]), ny = b[0] - a[0]; const nl = Math.hypot(nx, ny) || 1; nx /= nl; ny /= nl;
+      if ((mx - core[0]) * nx + (my - core[1]) * ny < 0) { nx = -nx; ny = -ny; }
+      const off = 12 + (F.B[bi][3] ? L * 0.105 * f / a[2] : 0), al2 = nx < -0.3 ? 'right' : nx > 0.3 ? 'left' : 'center';
+      const lx = mx + nx * (off + 9), ly = my + ny * (off + 9), bx = al2 === 'right' ? lx - 58 : al2 === 'left' ? lx : lx - 29, box = [bx - 4, ly - 9, bx + 62, ly + 9];
+      if (placed.some(r => box[0] < r[2] && box[2] > r[0] && box[1] < r[3] && box[3] > r[1])) continue;
+      placed.push(box);
+      seg([mx + nx * (off - 6), my + ny * (off - 6)], [mx + nx * (off + 3), my + ny * (off + 3)], e > 0 ? EM : FG, al * 0.8, 1);
+      label(v.toFixed(3) + ' m', lx, ly, al, e > 0 ? EM : FG, al2);
+    }
+    if (phase === 'calib') ui(0, `measuring ${body.name.toLowerCase()} · ${known}/${nB} links`);
+    else if (phase === 'model') ui(1, 'model attached');
+    else ui(2, 'on task');
+  }
+
+  // the brain
+  const beat = 0.5 + 0.5 * sin(T * 4), flash = pc > 0.4 && pc < 0.9 ? 1 - (pc - 0.4) / 0.5 : 0;
+  gem(core, 9 + 2 * beat + 10 * flash, EM, 0.5 + 0.4 * flash, 0, true);
+  gem(core, 4.6 + 0.8 * beat + 2 * flash, EM, 1, 16 + 14 * flash);
+
+  // the task target
+  if (task > 0.02) {
+    const p = pr(tg), s = 9;
+    [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => seg([p[0] + dx * 4, p[1] + dy * 4], [p[0] + dx * s, p[1] + dy * s], EM, task, 1.2, null, 8));
+    label(live ? 'YOUR CURSOR' : 'TARGET', p[0] + 16, p[1] - 12, task * 0.85, EM);
+  }
+  if (!reduce && !ffwd) requestAnimationFrame(frame);
+}
+
+function start() {
+  resize(); const b = BODIES[cur]; if (b.enter) b.enter(b);
+  cam.ph = b.ph || 0.17; cam.cx = b.cx || 0; cam.cy = b.cy; cam.dist = b.dist; camFrom = { cx: cam.cx, cy: b.cy, dist: b.dist * 1.25, ph: cam.ph };
+  if (reduce) { phase = 'model'; tp = 5; frame(0); return; }
+  if (hold && hold !== 'morph') { phase = hold; tp = hold === 'calib' ? 1.2 : 0.6; }
+  document.documentElement.classList.add('live'); if (q.has('still')) document.documentElement.classList.add('still'); if (q.has('og')) document.documentElement.classList.add('og');
+  const ff = parseFloat(q.get('ff') || '0');
+  if (ff > 0) { ffwd = true; for (let i = 1; i <= ff * 60; i++) frame(i * 1000 / 60); ffwd = false; last = 0; }
+  requestAnimationFrame(frame);
+}
+new ResizeObserver(() => { resize(); if (reduce) { last = 0; frame(0); } }).observe(stage);
+start();
+})();
+</script>
+</body>
+</html>

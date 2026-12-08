@@ -7,37 +7,34 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<meta name="theme-color" content="#0c0a09">
+<meta name="theme-color" content="#F2EDE1">
 <style>
   :root {
-    --bg: #0c0a09; --fg: #e9e2d3; --dim: #8b8479; --ember: #ff6224;
-    --serif: Didot, "Bodoni 72", "Bodoni MT", "Playfair Display", Georgia, serif;
+    --paper: #F2EDE1; --kachi: #16213C; --dim: #6E7A92; --shu: #D4472B;
+    --serif: "Hiragino Mincho ProN", "Yu Mincho", YuMincho, "Noto Serif JP", "Songti SC", Georgia, serif;
     --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
-    --edge: clamp(22px, 4vw, 60px);
+    --pad: clamp(22px, 4.4vw, 64px);
   }
   *, *::before, *::after { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
   body {
     margin: 0; min-height: 100vh; min-height: 100svh;
     display: grid; grid-template-rows: auto 1fr auto;
-    background: var(--bg) radial-gradient(60% 60% at 50% 55%, rgba(255, 98, 36, .07), transparent 72%);
-    color: var(--fg); -webkit-font-smoothing: antialiased;
+    background: var(--paper); color: var(--kachi); font-family: var(--serif); -webkit-font-smoothing: antialiased;
   }
   a { color: inherit; text-decoration: none; }
   svg { display: block; }
-  header { padding: clamp(18px, 2.4vw, 34px) var(--edge); }
-  .lockup { display: inline-flex; align-items: center; gap: 8px; }
-  .lockup svg { width: 38px; height: 38px; }
-  .lockup span { font-family: var(--serif); font-size: 24px; letter-spacing: .005em; }
-  .mono { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
-  main { display: grid; align-content: center; padding: 0 var(--edge); }
+  header { padding: clamp(20px, 3.4vw, 46px) var(--pad) 0; }
+  .lockup { display: inline-flex; align-items: center; gap: .62em; font: 300 clamp(17px, 1.45vw, 21px)/1 var(--serif); letter-spacing: .05em; }
+  .lockup svg { width: 1.55em; height: 1.55em; }
+  .mono { font: 10.5px/1 var(--mono); letter-spacing: .24em; text-transform: uppercase; color: var(--dim); }
+  main { display: grid; align-content: center; padding: 0 var(--pad); }
   .kicker { display: flex; align-items: center; gap: 12px; margin: 0 0 clamp(18px, 2.6vh, 30px); }
-  .gem { width: 8px; height: 8px; background: var(--ember); transform: rotate(45deg); box-shadow: 0 0 14px var(--ember); }
-  h1 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(44px, min(6.5vw, 11.8vh), 110px); line-height: 1.02; letter-spacing: -.012em; }
-  .back { display: inline-block; margin-top: clamp(22px, 3.4vh, 38px); padding-bottom: 6px; font-family: system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif; font-size: 16px; font-weight: 600; border-bottom: 1px solid rgba(233, 226, 211, .45); transition: border-color .2s; }
-  .back:hover { border-color: var(--ember); }
-  .back i { font-style: normal; color: var(--ember); margin-left: 4px; }
-  footer { padding: clamp(16px, 2.2vw, 30px) var(--edge); }
+  .gem { width: 8px; height: 8px; background: var(--shu); border-radius: 1px; }
+  h1 { margin: 0; font: 300 clamp(34px, 4.6vw, 76px)/1.2 var(--serif); letter-spacing: .012em; }
+  .back { display: inline-block; margin-top: clamp(24px, 3.4vh, 40px); padding-bottom: 7px; color: var(--kachi); border-bottom: 1px solid var(--shu); }
+  .back i { font-style: normal; margin-left: .5em; }
+  footer { padding: clamp(16px, 2.2vw, 30px) var(--pad) clamp(20px, 3.2vw, 40px); }
 </style>
 </head>
 <body>
@@ -50,7 +47,7 @@
 <main>
   <p class="kicker mono"><span class="gem"></span>404</p>
   <h1>Nothing here.</h1>
-  <p><a class="back" href="/">Back to φ.monster <i>→</i></a></p>
+  <p><a class="back mono" href="/">Back to φ.monster <i>→</i></a></p>
 </main>
 <footer><span class="mono">physical AI fight the monster.</span></footer>
 </body>

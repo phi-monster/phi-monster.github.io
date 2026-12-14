@@ -35,6 +35,8 @@
   header { position: fixed; left: var(--pad); top: clamp(20px, 3.4vw, 46px); z-index: 2; }
   .lockup { display: inline-flex; align-items: center; gap: .62em; font: 300 clamp(17px, 1.45vw, 21px)/1 var(--serif); letter-spacing: .05em; }
   .lockup svg { width: 1.55em; height: 1.55em; }
+  .lang { position: fixed; z-index: 2; right: var(--pad); top: calc(clamp(20px, 3.4vw, 46px) + 10px); color: #4E5A74; }
+  .lang:hover { color: var(--kachi); }
 
   main { position: fixed; left: var(--pad); top: 50%; transform: translateY(-58%); z-index: 2; max-width: min(40vw, 620px); }
   h1 { margin: 0; font: 300 clamp(27px, 3.3vw, 56px)/1.36 var(--serif); letter-spacing: .012em; }
@@ -60,7 +62,7 @@
     html, body { height: auto; min-height: 100%; }
     body { overflow-x: hidden; overflow-y: auto; }
     canvas { position: absolute; }
-    header { position: absolute; }
+    header, .lang { position: absolute; }
     main { position: relative; inset: auto; transform: none; max-width: none; margin: calc(52vh + 30px) var(--pad) 0; margin-top: calc(52svh + 30px); }
     footer { position: relative; inset: auto; margin: clamp(44px, 8vh, 72px) var(--pad) clamp(22px, 4vh, 34px); }
     h1 { font-size: clamp(25px, 7.3vw, 40px); }
@@ -77,6 +79,7 @@
     <span>the monster</span>
   </a>
 </header>
+<a class="lang mono" href="zh/" lang="zh-Hans" hreflang="zh-Hans">中文</a>
 
 <main>
   <h1>We study physical AI<br>through combat<br>and confrontation.</h1>

@@ -58,6 +58,7 @@
   .lockup svg { width: 1.55em; height: 1.55em; }
   .mono { font-family: var(--mono); font-size: 10.5px; letter-spacing: .2em; text-transform: uppercase; color: var(--dim); }
   .mono a:hover { color: var(--fg); }
+  .hr { display: flex; align-items: center; gap: clamp(18px, 2.4vw, 32px); }
 
   main { display: grid; align-content: center; padding: 0 var(--edge); }
   .pitch { max-width: min(46vw, 640px); }
@@ -128,7 +129,7 @@
     <svg viewBox="0 0 200 200" aria-hidden="true"><mask id="m1"><rect width="200" height="200" fill="#fff"/><path d="M91.5,34.5 L108.5,34.5 L108.5,81.54 C108.5,136.42 104.675,173.7384 100,191.3 C95.325,173.7384 91.5,136.42 91.5,81.54 Z" fill="#000" stroke="#000" stroke-width="9" stroke-linejoin="miter"/></mask><path d="M52,52 L100,40 L148,52 L148,84.98 C148,119.5508 124,140.6774 100,149 C76,140.6774 52,119.5508 52,84.98 Z" fill="none" stroke="currentColor" stroke-width="11" stroke-linejoin="miter" stroke-miterlimit="6" mask="url(#m1)"/><path d="M91.5,34.5 L108.5,34.5 L108.5,81.54 C108.5,136.42 104.675,173.7384 100,191.3 C95.325,173.7384 91.5,136.42 91.5,81.54 Z" fill="currentColor"/><rect x="96.7" y="17" width="6.6" height="18" fill="currentColor"/><path d="M100,8.5 L106.63,17 L100,25.5 L93.37,17 Z" fill="currentColor"/></svg>
     <span>the monster</span>
   </a>
-  <div class="mono"><a href="https://x.com/Y_lyrica">Demos on X ↗</a></div>
+  <div class="mono hr"><a href="https://x.com/Y_lyrica">Demos on X ↗</a><a href="../zh/bodybrain/" lang="zh-Hans" hreflang="zh-Hans">中文</a></div>
 </header>
 
 <main>
@@ -159,12 +160,13 @@
 if (location.protocol === 'file:') document.querySelectorAll('a[href$="/"]').forEach(a => { const h = a.getAttribute('href'); if (!/^[a-z]+:/.test(h)) a.setAttribute('href', h + 'index.html'); });
 // Sign-up. ENDPOINT is the launch-list service; if it is ever emptied the form falls back to an email.
 const ENDPOINT = 'https://api.xn--7xa.monster/';
+const MSG = { ok: "You're on the list. We'll email you when Body Brain launches.", err: 'Could not send. Please write to general@φ.monster', bad: "That email address doesn't look right.", count: n => n.toLocaleString('en-US') + ' on the list' };
 const form = document.getElementById('access'), note = document.getElementById('count');
 form.addEventListener('submit', async e => {
   e.preventDefault();
   const email = form.email.value.trim();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { form.classList.add('bad'); form.email.focus(); return; }
-  form.classList.remove('bad');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { form.classList.add('bad'); note.textContent = MSG.bad; form.email.focus(); return; }
+  form.classList.remove('bad'); note.textContent = '';
   if (!ENDPOINT) {
     location.href = 'mailto:general@xn--7xa.monster?subject=' + encodeURIComponent('Launch list') + '&body=' + encodeURIComponent(email);
     return;
@@ -173,12 +175,12 @@ form.addEventListener('submit', async e => {
   try {
     const r = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, website: form.website.value }) });
     if (!r.ok) throw new Error(r.status);
-    form.hidden = true; note.classList.add('ok'); note.textContent = 'You are on the list.';
-  } catch (err) { note.textContent = 'Could not send. Write to general@φ.monster'; }
+    form.hidden = true; note.classList.add('ok'); note.textContent = MSG.ok;
+  } catch (err) { note.textContent = MSG.err; }
   form.classList.remove('busy');
 });
 // the number is shown only once it passes 100; below that the service does not reveal it
-if (ENDPOINT) fetch(ENDPOINT).then(r => r.json()).then(d => { if (d.count >= 100 && !note.textContent) note.textContent = d.count.toLocaleString('en-US') + ' on the list'; }).catch(() => {});
+if (ENDPOINT) fetch(ENDPOINT).then(r => r.json()).then(d => { if (d.count >= 100 && !note.textContent) note.textContent = MSG.count(d.count); }).catch(() => {});
 
 /* The body on the cloth. What the robot has not measured yet is a line of running stitches; each part turns solid
    as it is measured. Geometry, kinematics and shading are computed here every frame; hand-written WebGL2, no libraries. */

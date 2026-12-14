@@ -1,0 +1,822 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>戰怪獸研究 · Φ the monster</title>
+<meta name="description" content="我们从战斗和对抗中研究物理 AI。">
+<meta name="theme-color" content="#F2EDE1">
+<link rel="canonical" href="https://xn--7xa.monster/zh/">
+<meta property="og:title" content="戰怪獸研究">
+<meta property="og:description" content="我们从战斗和对抗中研究物理 AI。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://xn--7xa.monster/zh/">
+<meta property="og:image" content="https://xn--7xa.monster/zh/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+  :root {
+    --paper: #F2EDE1; --kachi: #16213C; --kon: #223A63; --hanada: #4A7FA8; --kame: #A9CAD1; --shu: #D4472B;
+    --serif: "Hiragino Mincho ProN", "Yu Mincho", YuMincho, "Noto Serif JP", "Songti SC", Georgia, serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --pad: clamp(22px, 4.4vw, 64px);
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--paper); color: var(--kachi); font-family: var(--serif); -webkit-font-smoothing: antialiased; overflow: hidden; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  a { color: inherit; text-decoration: none; }
+  .mono { font: 10.5px/1 var(--mono); letter-spacing: .24em; text-transform: uppercase; }
+
+  header { position: fixed; left: var(--pad); top: clamp(20px, 3.4vw, 46px); z-index: 2; }
+  .lockup { display: inline-flex; align-items: center; gap: .62em; font: 300 clamp(17px, 1.45vw, 21px)/1 var(--serif); letter-spacing: .05em; }
+  .lockup svg { width: 1.55em; height: 1.55em; }
+  .lang { position: fixed; z-index: 2; right: var(--pad); top: calc(clamp(20px, 3.4vw, 46px) + 10px); color: #4E5A74; }
+  .lang:hover { color: var(--kachi); }
+
+  main { position: fixed; left: var(--pad); top: 50%; transform: translateY(-58%); z-index: 2; max-width: min(40vw, 620px); }
+  h1 { margin: 0; font: 300 clamp(27px, 3.3vw, 56px)/1.36 var(--serif); letter-spacing: .012em; }
+  .seal { display: grid; place-items: center; flex: none; width: clamp(34px, 2.8vw, 44px); aspect-ratio: 1; background: var(--shu); color: var(--paper); border-radius: 2px; }
+  .seal svg { width: 80%; height: 80%; }
+  .cry { margin: clamp(18px, 2vw, 30px) 0 0; max-width: 33em; }
+  .cry .story { display: block; font: 400 clamp(13.5px, 1.02vw, 16px)/1.75 var(--serif); letter-spacing: .01em; color: #4E5A74; }
+  .cry em { display: block; margin-top: clamp(8px, .8vw, 12px); font: italic 400 clamp(19px, 1.65vw, 27px)/1.2 Georgia, "Times New Roman", serif; letter-spacing: .01em; color: var(--kon); }
+  .product { display: inline-flex; align-items: center; gap: clamp(14px, 1.2vw, 18px); margin-top: clamp(24px, 3vw, 42px); }
+  .product .pl { display: grid; gap: 9px; justify-items: start; }
+  .product .k { color: #6E7A92; }
+  .product .pn { font: 400 clamp(19px, 1.55vw, 25px)/1 var(--serif); letter-spacing: .02em; padding-bottom: 6px; border-bottom: 1px solid var(--shu); }
+  .product .pn i { font-style: normal; color: var(--shu); margin-left: .5em; display: inline-block; transition: transform .2s; }
+  .product:hover .pn i { transform: translateX(4px); }
+
+  footer { position: fixed; left: var(--pad); right: var(--pad); bottom: clamp(20px, 3.2vw, 40px); z-index: 2; display: flex; justify-content: flex-end; align-items: flex-end; }
+  footer a.mail { color: #6E7A92; }
+  #cap { position: fixed; z-index: 2; left: 0; top: 0; white-space: nowrap; color: var(--kon); opacity: 0; transition: opacity .6s; pointer-events: none; font-size: 9.5px; }
+  #cap.on { opacity: .72; }
+
+  @media (max-width: 820px) {
+    /* phones: the fight fills the top of the first screen and scrolls away; the words follow below it */
+    html, body { height: auto; min-height: 100%; }
+    body { overflow-x: hidden; overflow-y: auto; }
+    canvas { position: absolute; }
+    header, .lang { position: absolute; }
+    main { position: relative; inset: auto; transform: none; max-width: none; margin: calc(52vh + 30px) var(--pad) 0; margin-top: calc(52svh + 30px); }
+    footer { position: relative; inset: auto; margin: clamp(44px, 8vh, 72px) var(--pad) clamp(22px, 4vh, 34px); }
+    h1 { font-size: clamp(25px, 7.3vw, 40px); }
+    #cap { position: absolute; font-size: 8.5px; letter-spacing: .18em; }
+  }
+  h1, .cry .story, .product .pn, .lockup { font-family: "Songti SC", "Noto Serif SC", "Source Han Serif SC", serif; }
+  .cry .story { line-height: 1.95; letter-spacing: .04em; }
+  .product .k { letter-spacing: .3em; }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<header>
+  <a class="lockup" href="./" aria-label="Φ the monster">
+    <svg viewBox="0 0 200 200" aria-hidden="true"><mask id="m1"><rect width="200" height="200" fill="#fff"/><path d="M91.5,34.5 L108.5,34.5 L108.5,81.54 C108.5,136.42 104.675,173.7384 100,191.3 C95.325,173.7384 91.5,136.42 91.5,81.54 Z" fill="#000" stroke="#000" stroke-width="9"/></mask><path d="M52,52 L100,40 L148,52 L148,84.98 C148,119.5508 124,140.6774 100,149 C76,140.6774 52,119.5508 52,84.98 Z" fill="none" stroke="currentColor" stroke-width="11" stroke-linejoin="miter" stroke-miterlimit="6" mask="url(#m1)"/><path d="M91.5,34.5 L108.5,34.5 L108.5,81.54 C108.5,136.42 104.675,173.7384 100,191.3 C95.325,173.7384 91.5,136.42 91.5,81.54 Z" fill="currentColor"/><rect x="96.7" y="17" width="6.6" height="18" fill="currentColor"/><path d="M100,8.5 L106.63,17 L100,25.5 L93.37,17 Z" fill="currentColor"/></svg>
+    <span>戰怪獸研究</span>
+  </a>
+</header>
+<a class="lang mono" href="../" lang="en" hreflang="en">EN</a>
+
+<main>
+  <h1>我们从战斗和对抗中<br>研究物理 AI。</h1>
+  <p class="cry"><span class="story">今天的机器人看过上亿张图片，却没有一台挨过一拳。我们把它们送进战斗与对抗，因为物理世界里的智能不是教会的，是被逼出来的。总有一天，会有一台机器人输掉一场它在乎的仗，身上涌出一点谁也没写进代码里的东西。</span><em>Robot May Cry</em></p>
+  <a class="product" href="bodybrain/">
+    <span class="seal" aria-hidden="true"><svg viewBox="0 0 200 200"><mask id="m2"><rect width="200" height="200" fill="#fff"/><path d="M91.5,34.5 L108.5,34.5 L108.5,81.54 C108.5,136.42 104.675,173.7384 100,191.3 C95.325,173.7384 91.5,136.42 91.5,81.54 Z" fill="#000" stroke="#000" stroke-width="9"/></mask><path d="M52,52 L100,40 L148,52 L148,84.98 C148,119.5508 124,140.6774 100,149 C76,140.6774 52,119.5508 52,84.98 Z" fill="none" stroke="currentColor" stroke-width="11" stroke-linejoin="miter" stroke-miterlimit="6" mask="url(#m2)"/><path d="M91.5,34.5 L108.5,34.5 L108.5,81.54 C108.5,136.42 104.675,173.7384 100,191.3 C95.325,173.7384 91.5,136.42 91.5,81.54 Z" fill="currentColor"/><rect x="96.7" y="17" width="6.6" height="18" fill="currentColor"/><path d="M100,8.5 L106.63,17 L100,25.5 L93.37,17 Z" fill="currentColor"/></svg></span>
+    <span class="pl"><span class="mono k">我们的第一个产品</span><span class="pn">本体脑<i>→</i></span></span>
+  </a>
+</main>
+
+<p id="cap" class="mono" aria-hidden="true"></p>
+
+<footer>
+  <a class="mono mail" href="mailto:general@xn--7xa.monster">general@φ.monster</a>
+</footer>
+
+<script>
+// short desktop windows: keep the words clear of the header
+(() => { const m = document.querySelector('main'), hd = document.querySelector('header');
+  const fit = () => { m.style.top = ''; m.style.transform = ''; if (innerWidth <= 820) return;
+    const lim = hd.getBoundingClientRect().bottom + 28; if (m.getBoundingClientRect().top < lim) { m.style.top = lim + 'px'; m.style.transform = 'none'; } };
+  addEventListener('resize', fit); fit(); })();
+</script>
+<script>
+/* A duel on paper. Nothing here is recorded: two machines are generated when the page opens, they walk, strike,
+   lose parts and fall under a small simulation, and the ink they spill soaks into the sheet through a second
+   simulation that runs on the GPU. Hand-written WebGL2, no libraries. */
+(() => {
+'use strict';
+const Q = new URLSearchParams(location.search);
+const dev = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const qp = k => (dev ? Q.get(k) : null);
+if (location.protocol === 'file:') document.querySelectorAll('a[href$="/"]').forEach(a => { const h = a.getAttribute('href'); if (!/^[a-z]+:/.test(h)) a.setAttribute('href', h + 'index.html'); });
+
+/* ---------- small maths ---------- */
+let seed = qp('seed') ? (parseInt(qp('seed'), 10) >>> 0) : ((Math.random() * 4294967296) >>> 0);
+const R = (a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; })(seed);
+const rr = (a, b) => a + (b - a) * R();
+const pick = a => a[Math.floor(R() * a.length)];
+const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
+const mix = (a, b, t) => a + (b - a) * t;
+const sstep = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
+const wrap = a => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
+const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const mul = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const vlen = a => Math.hypot(a[0], a[1], a[2]);
+const norm = a => { const l = vlen(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+const lerp3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+const bez3 = (a, b, c, t) => lerp3(lerp3(a, b, t), lerp3(b, c, t), t);
+function rotM(y, p, r) { // Ry(yaw) * Rx(pitch) * Rz(roll); local +z is forward, +y is up
+  const cy = Math.cos(y), sy = Math.sin(y), cp = Math.cos(p), sp = Math.sin(p), cr = Math.cos(r), sr = Math.sin(r);
+  const a = [cr, -sr, 0, cp * sr, cp * cr, -sp, sp * sr, sp * cr, cp];
+  return [cy * a[0] + sy * a[6], cy * a[1] + sy * a[7], cy * a[2] + sy * a[8], a[3], a[4], a[5], -sy * a[0] + cy * a[6], -sy * a[1] + cy * a[7], -sy * a[2] + cy * a[8]];
+}
+const rot = (M, v) => [M[0] * v[0] + M[1] * v[1] + M[2] * v[2], M[3] * v[0] + M[4] * v[1] + M[5] * v[2], M[6] * v[0] + M[7] * v[1] + M[8] * v[2]];
+const rotT = (M, v) => [M[0] * v[0] + M[3] * v[1] + M[6] * v[2], M[1] * v[0] + M[4] * v[1] + M[7] * v[2], M[2] * v[0] + M[5] * v[1] + M[8] * v[2]];
+function ik(root, tgt, l1, l2, pole) { // two-bone analytic IK; returns [mid, end]
+  const d = sub(tgt, root), L = vlen(d), dir = L > 1e-6 ? mul(d, 1 / L) : [0, -1, 0];
+  const Lc = clamp(L, Math.abs(l1 - l2) + 1e-3, l1 + l2 - 1e-3);
+  const a = (l1 * l1 - l2 * l2 + Lc * Lc) / (2 * Lc), h = Math.sqrt(Math.max(0, l1 * l1 - a * a));
+  let p = sub(pole, mul(dir, dot(pole, dir))); const pl = vlen(p); p = pl > 1e-5 ? mul(p, 1 / pl) : [0, 1, 0];
+  return [add(add(root, mul(dir, a)), mul(p, h)), add(root, mul(dir, Lc))];
+}
+
+/* ---------- WebGL ---------- */
+const cv = document.getElementById('gl'), cap = document.getElementById('cap');
+const gl = cv.getContext('webgl2', { antialias: true, alpha: false, depth: true, stencil: false, powerPreference: 'high-performance' });
+if (!gl) { cv.remove(); return; }
+const NEAR = 0.6, FAR = 40, RING = 1.6, GH = 2.4, ZB = 0.022;
+const G = Math.min(parseInt(qp('ink') || '0', 10) || (innerWidth <= 820 ? 1024 : 2048), gl.getParameter(gl.MAX_TEXTURE_SIZE));   // ink texels across 2*GH metres of floor
+const SHN = 1024;
+const LIGHT = norm([-0.5, 0.82, 0.38]);
+
+const NOISE = `
+float hash(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p+45.32); return fract(p.x*p.y); }
+vec2 hash2(vec2 p){ return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3))))*43758.5453); }
+float vnoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
+  return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y); }
+float fbm(vec2 p){ float s = 0., a = .5; for (int i = 0; i < 4; i++){ s += a*vnoise(p); p = p*2.03+17.; a *= .5; } return s; }
+float sdSeg(vec2 p, vec2 a, vec2 b){ vec2 pa = p-a, ba = b-a; return length(pa-ba*clamp(dot(pa, ba)/dot(ba, ba), 0., 1.)); }
+float fibre(vec2 p, float cell, float lmin, float lmax, float sd){          // distance to the nearest of a scatter of fibres
+  vec2 g = floor(p/cell); float d = 1e9;
+  for (int j = -2; j <= 2; j++) for (int i = -2; i <= 2; i++){
+    vec2 c = g+vec2(float(i), float(j)), r = hash2(c+sd), s = hash2(c*1.7+sd+13.1);
+    vec2 ctr = (c+r)*cell; float an = s.x*3.14159, L = mix(lmin, lmax, s.y*s.y)*.5; vec2 dir = vec2(cos(an), sin(an));
+    d = min(d, sdSeg(p, ctr-dir*L, ctr+dir*L)); }
+  return d; }`;
+const HEAD = '#version 300 es\nprecision highp float;\n';
+const VS_FULL = `#version 300 es
+void main(){ vec2 p = vec2(float((gl_VertexID<<1)&2), float(gl_VertexID&2)); gl_Position = vec4(p*2.-1., 0., 1.); }`;
+
+// the sheet: made once per size, then only sampled
+const FS_PAPER = HEAD + `uniform vec2 u_res; uniform float u_dpr; out vec4 o;${NOISE}
+void main(){
+  vec2 p = vec2(gl_FragCoord.x, u_res.y-gl_FragCoord.y), q = p/u_dpr;
+  vec3 col = vec3(.949, .929, .882);
+  col *= 1.+(fbm(q*.0042)-.5)*.05;
+  col *= 1.+(fbm(q*.045+40.)-.5)*.022;
+  col *= 1.+(hash(floor(p))-.5)*.02;
+  vec2 w = q+11.*vec2(fbm(q*.011), fbm(q*.011+31.));
+  float d1 = fibre(w, 170., 50., 300., 1.), d2 = fibre(w+900., 120., 12., 60., 7.);
+  col *= 1.+.032*(1.-smoothstep(.15, .85, d1));
+  col *= 1.-.05*(1.-smoothstep(.1, .75, d2));
+  o = vec4(col, 1.);
+}`;
+// how much each texel of floor resists water: low along fibres
+const FS_K = HEAD + `out vec4 o;${NOISE}
+void main(){
+  vec2 t = gl_FragCoord.xy;
+  float k = (.5+.3*hash(t))*(.62+.76*fbm(t*.03));
+  float d = min(min(fibre(t, 16., 6., 34., 3.), fibre(t+517., 24., 14., 70., 11.)), fibre(t+1291., 60., 60., 200., 23.));
+  k = mix(k, .2, 1.-smoothstep(.4, 1.1, d));
+  o = vec4(clamp(k, 0., 1.), 0., 0., 1.);
+}`;
+// ink on paper: water creeps to the cheapest neighbour, pigment follows the water and thins out as it goes
+const FS_SIM = HEAD + `uniform sampler2D u_t, u_k; uniform float u_time, u_evap, u_fade, u_rate; uniform int u_n; out vec4 o;
+float hash(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p+45.32); return fract(p.x*p.y); }
+const ivec2 OFF[8] = ivec2[8](ivec2(1, 0), ivec2(-1, 0), ivec2(0, 1), ivec2(0, -1), ivec2(1, 1), ivec2(-1, 1), ivec2(1, -1), ivec2(-1, -1));
+void main(){
+  ivec2 ij = ivec2(gl_FragCoord.xy); vec2 fc = gl_FragCoord.xy;
+  vec4 c = texelFetch(u_t, ij, 0);
+  float a = c.r, w = c.g;
+  if (hash(fc+vec2(u_time*61.7, u_time*17.3)) < u_rate) {
+    float ci = 1.+floor(texelFetch(u_k, ij, 0).r*11.999), h1 = hash(fc*.731+3.3), h2 = hash(fc*1.213+8.1);
+    float wb = 0., ab = 0.;
+    for (int j = 0; j < 8; j++) {
+      vec4 n = texelFetch(u_t, clamp(ij+OFF[j], ivec2(0), ivec2(u_n-1)), 0);
+      float cw = j < 4 ? ci : ci+floor(ci*.414+h1);
+      wb = max(wb, n.g-cw/255.);
+      if (n.g > 2.5/255.) ab = max(ab, n.r-(cw*2.+floor(cw*.5+h2))/255.);
+    }
+    w = max(w, wb);
+    if (w > .5/255.) a = max(a, ab);
+  }
+  w = max(0., w-u_evap/255.);
+  a = max(0., a-u_fade/255.);
+  o = vec4(a, w, 0., 1.);
+}`;
+const VS_SPLAT = `#version 300 es
+layout(location=0) in vec2 a_uv; layout(location=1) in vec2 a_l; layout(location=2) in vec3 a_m; out vec2 v_l; out vec3 v_m;
+void main(){ v_l = a_l; v_m = a_m; gl_Position = vec4(a_uv*2.-1., 0., 1.); }`;
+const FS_SPLAT = HEAD + `in vec2 v_l; in vec3 v_m; out vec4 o;
+void main(){ vec2 l = v_l; if (v_m.z > 50.) l.y /= mix(.3, 1., smoothstep(-1., .5, l.x));        // thrown ink lands as a teardrop
+  float an = atan(l.y, l.x); float r = length(l)*(1.+.16*sin(an*3.+v_m.z)+.09*sin(an*7.+v_m.z*2.3)+.05*sin(an*13.+v_m.z*5.1));
+  o = vec4(v_m.x*(1.-smoothstep(.5, 1., r)), v_m.y*(1.-smoothstep(.3, 1., r)), 0., 0.); }`;
+const VS_SHADOW = `#version 300 es
+layout(location=0) in vec3 a_p; layout(location=2) in float a_al; uniform vec3 u_L; uniform float u_g; out float v_al;
+void main(){ vec2 g = a_p.xz-u_L.xz*(max(a_p.y, 0.)/u_L.y); v_al = a_al; gl_Position = vec4(g/u_g, 0., 1.); }`;
+const FS_SHADOW = HEAD + `in float v_al; out vec4 o; void main(){ o = vec4(v_al, 0., 0., 1.); }`;
+// the floor as the camera sees it: sheet, brush ring, shadows, ink
+const FS_GROUND = HEAD + `uniform sampler2D u_paper, u_ink, u_sh; uniform vec2 u_res, u_pp; uniform vec3 u_C, u_r, u_u, u_f; uniform float u_foc, u_g, u_ring, u_itx, u_stx; out vec4 o;${NOISE}
+const vec3 KAME = vec3(.700, .852, .930), HANADA = vec3(.306, .536, .747), KON = vec3(.140, .245, .440), KACHI = vec3(.091, .139, .267);
+vec3 ramp(float a){
+  vec3 c = mix(vec3(1.), KAME, smoothstep(0., .16, a));
+  c = mix(c, HANADA, smoothstep(.13, .46, a));
+  c = mix(c, KON, smoothstep(.42, .76, a));
+  return mix(c, KACHI, smoothstep(.72, 1., a)); }
+float enso(vec2 g){                       // the ring, drawn in one stroke with a brush that runs dry
+  float r = length(g), an = atan(g.y, g.x), u = fract((an-2.25)/6.28318);
+  if (u > .955) return 0.; u /= .955;
+  float rc = u_ring*(1.+.006*sin(an*2.+.7)+.003*sin(an*5.+2.));
+  float wid = .04+.013*sin(u*3.3+.5)+.03*exp(-u*55.)-.008*smoothstep(.8, 1., u);
+  wid *= .86+.28*vnoise(vec2(an*24., 1.7));
+  float d = abs(r-rc), body = 1.-smoothstep(wid*.74, wid, d);
+  float streak = vnoise(vec2((r-rc)*64., an*4.+u*2.)), dry = mix(.16, .8, smoothstep(.25, 1., u));
+  body *= smoothstep(dry-.2, dry+.08, streak+.3*(1.-d/wid));
+  return body*smoothstep(0., .01, u); }
+float marks(vec2 g){                      // the two starting lines
+  vec2 q = vec2(abs(g.x)-.36, g.y); float d = max(abs(q.x)-.014*(1.+.3*vnoise(vec2(g.y*9., g.x))), abs(q.y)-.24);
+  return (1.-smoothstep(-.004, .005, d))*smoothstep(.12, .42, vnoise(vec2(q.x*230., q.y*3.5+g.x*5.))+.22*(1.-abs(q.y)/.24)+.14); }
+void main(){
+  vec2 fc = gl_FragCoord.xy; vec3 col = texture(u_paper, fc/u_res).rgb;
+  vec2 p = vec2(fc.x, u_res.y-fc.y);
+  vec3 dir = u_r*((p.x-u_pp.x)/u_foc)+u_u*(-(p.y-u_pp.y)/u_foc)+u_f;
+  if (dir.y < -1e-3) {
+    vec2 g = (u_C+dir*(-u_C.y/dir.y)).xz;
+    if (max(abs(g.x), abs(g.y)) < u_g) {
+      vec2 uv = g/(2.*u_g)+.5;
+      float s = texture(u_sh, uv).r*.2;
+      for (int i = 0; i < 8; i++){ float an = float(i)*.7854; s += texture(u_sh, uv+vec2(cos(an), sin(an))*u_stx*(i%2 == 0 ? 1.6 : 3.4)).r*.1; }
+      col *= mix(vec3(1.), vec3(.72, .83, .90), s*.62);
+      vec3 brush = mix(HANADA, KON, .3);
+      col *= mix(vec3(1.), brush, enso(g)*.8);
+      col *= mix(vec3(1.), brush, marks(g)*.66);
+      vec4 k = texture(u_ink, uv);
+      col *= mix(vec3(1.), vec3(.905, .93, .95), smoothstep(0., .3, k.g)*.5);
+      col *= ramp(k.r*(.84+.32*vnoise(uv/u_itx*.45)));
+    }
+  }
+  o = vec4(col, 1.);
+}`;
+const VS_FILL = `#version 300 es
+layout(location=0) in vec3 a_p; layout(location=1) in vec3 a_m; layout(location=2) in float a_al;
+uniform vec2 u_res, u_pp, u_nf; uniform vec3 u_C, u_r, u_u, u_f; uniform float u_foc; out vec3 v_m; out float v_al;
+void main(){ vec3 d = a_p-u_C; float z = dot(d, u_f);
+  float x = u_pp.x*z+dot(d, u_r)*u_foc, y = u_pp.y*z-dot(d, u_u)*u_foc;
+  v_m = a_m; v_al = a_al;
+  gl_Position = vec4(x/u_res.x*2.-z, z-y/u_res.y*2., ((u_nf.y+u_nf.x)*z-2.*u_nf.y*u_nf.x)/(u_nf.y-u_nf.x), z); }`;
+const FS_FILL = HEAD + `in vec3 v_m; in float v_al; uniform sampler2D u_paper; uniform vec2 u_res; uniform float u_dpr; out vec4 o;${NOISE}
+void main(){
+  if (v_al < .995 && hash(floor(gl_FragCoord.xy/u_dpr)*1.7+3.) > v_al) discard;
+  vec3 pap = texture(u_paper, gl_FragCoord.xy/u_res).rgb;
+  o = vec4(pap*mix(vec3(1.), v_m, .82+.18*vnoise(gl_FragCoord.xy/u_dpr*.2)), 1.);
+}`;
+const VS_LINE = `#version 300 es
+layout(location=0) in vec2 a_c; layout(location=1) in vec4 a_s; layout(location=2) in vec3 a_a; layout(location=3) in float a_z;
+uniform vec2 u_res, u_nf; out vec2 v_p; flat out vec4 v_s; flat out vec3 v_a;
+void main(){ v_p = a_c; v_s = a_s; v_a = a_a; float z = max(a_z, u_nf.x*1.002);
+  gl_Position = vec4(a_c.x/u_res.x*2.-1., 1.-a_c.y/u_res.y*2., ((u_nf.y+u_nf.x)-2.*u_nf.y*u_nf.x/z)/(u_nf.y-u_nf.x), 1.); }`;
+const FS_LINE = HEAD + `in vec2 v_p; flat in vec4 v_s; flat in vec3 v_a; uniform vec3 u_pal[4]; out vec4 o;
+float hash(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p+45.32); return fract(p.x*p.y); }
+void main(){
+  vec2 pa = v_p-v_s.xy, ba = v_s.zw-v_s.xy; float bb = dot(ba, ba), h = bb > 1e-6 ? clamp(dot(pa, ba)/bb, 0., 1.) : 0.;
+  float a = (1.-smoothstep(v_a.x-.7, v_a.x+.7, length(pa-ba*h)))*v_a.y*(.9+.1*hash(floor(v_p*.5)));
+  o = vec4(mix(vec3(1.), u_pal[int(v_a.z+.5)], a), 1.);
+}`;
+function shader(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) + '\n' + src.split('\n').slice(0, 3).join(' ')); return s; }
+function program(vs, fs) {
+  const p = gl.createProgram(); gl.attachShader(p, shader(gl.VERTEX_SHADER, vs)); gl.attachShader(p, shader(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+  for (let i = 0; i < n; i++) { const inf = gl.getActiveUniform(p, i); u[inf.name.replace(/\[0\]$/, '')] = gl.getUniformLocation(p, inf.name); }
+  return { p, u };
+}
+let P_paper, P_k, P_sim, P_splat, P_shadow, P_ground, P_fill, P_line;
+try {
+  P_paper = program(VS_FULL, FS_PAPER); P_k = program(VS_FULL, FS_K); P_sim = program(VS_FULL, FS_SIM); P_splat = program(VS_SPLAT, FS_SPLAT);
+  P_shadow = program(VS_SHADOW, FS_SHADOW); P_ground = program(VS_FULL, FS_GROUND); P_fill = program(VS_FILL, FS_FILL); P_line = program(VS_LINE, FS_LINE);
+} catch (e) { if (dev) console.error(String(e.message || e)); cv.remove(); return; }
+
+function tex(w, h, filt) {
+  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filt); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filt);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t;
+}
+function target(w, h, filt) {
+  const t = tex(w, h, filt), f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+  gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); return { t, f };
+}
+const vaoFull = gl.createVertexArray();
+let ga = target(G, G, gl.LINEAR), gb = target(G, G, gl.LINEAR);
+const sh = target(SHN, SHN, gl.LINEAR), kf = target(G, G, gl.NEAREST);
+gl.viewport(0, 0, G, G); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.bindFramebuffer(gl.FRAMEBUFFER, kf.f); gl.useProgram(P_k.p); gl.bindVertexArray(vaoFull); gl.drawArrays(gl.TRIANGLES, 0, 3);
+const paper = { t: null, f: gl.createFramebuffer() };
+
+const LS = 10, LMAX = 6000, LV = new Float32Array(LMAX * 6 * LS); let ln = 0;                 // lines: corner, p0, p1, width, alpha, colour, depth
+const vaoLine = gl.createVertexArray(), bufLine = gl.createBuffer();
+gl.bindVertexArray(vaoLine); gl.bindBuffer(gl.ARRAY_BUFFER, bufLine); gl.bufferData(gl.ARRAY_BUFFER, LV.byteLength, gl.DYNAMIC_DRAW);
+[[0, 2, 0], [1, 4, 8], [2, 3, 24], [3, 1, 36]].forEach(([i, n, off]) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, LS * 4, off); });
+const FS_ = 7, FMAX = 5000, FV = new Float32Array(FMAX * 3 * FS_); let fn = 0;                 // faces: position, tone, cover
+const vaoFill = gl.createVertexArray(), bufFill = gl.createBuffer();
+gl.bindVertexArray(vaoFill); gl.bindBuffer(gl.ARRAY_BUFFER, bufFill); gl.bufferData(gl.ARRAY_BUFFER, FV.byteLength, gl.DYNAMIC_DRAW);
+[[0, 3, 0], [1, 3, 12], [2, 1, 24]].forEach(([i, n, off]) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, FS_ * 4, off); });
+const SS = 7, SMAX = 600, SV = new Float32Array(SMAX * 6 * SS); let sn = 0;                    // ink dropped on the floor
+const vaoSplat = gl.createVertexArray(), bufSplat = gl.createBuffer();
+gl.bindVertexArray(vaoSplat); gl.bindBuffer(gl.ARRAY_BUFFER, bufSplat); gl.bufferData(gl.ARRAY_BUFFER, SV.byteLength, gl.DYNAMIC_DRAW);
+[[0, 2, 0], [1, 2, 8], [2, 3, 16]].forEach(([i, n, off]) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, SS * 4, off); });
+gl.bindVertexArray(null);
+const PAL = new Float32Array([0x16, 0x21, 0x3C, 0x4A, 0x7F, 0xA8, 0xD4, 0x47, 0x2B, 0x22, 0x3A, 0x63].map(v => v / 255));   // kachi, hanada, shu, kon
+const T_PAPER = [1, 1, 1], T_KAME = [0.700, 0.852, 0.930], T_HANADA = [0.306, 0.536, 0.747], T_KON = [0.140, 0.245, 0.440], T_KACHI = [0.091, 0.139, 0.267];
+const TONES = [T_PAPER, T_KAME, T_HANADA, T_KON, T_KACHI];
+
+/* ---------- view ---------- */
+let W = 0, H = 0, dpr = 1, dprCap = 2, narrow = false, mx = 0, my = 0, mxs = 0, mys = 0;
+const cam = { dist: 5.2, el: 0.27, az: 0, tgt: [0, 0.36, 0], C: [0, 0, 0], r: [1, 0, 0], u: [0, 1, 0], f: [0, 0, -1], foc: 1000, cx: 0, cy: 0 };
+function resize() {
+  dpr = Math.min(window.devicePixelRatio || 1, dprCap); W = Math.max(1, Math.round(innerWidth * dpr)); H = Math.max(1, Math.round(innerHeight * dpr));
+  cv.width = W; cv.height = H; narrow = innerWidth <= 820;
+  if (narrow) { cam.foc = Math.min(W * 1.34, H * 0.8); cam.cx = W * 0.5; cam.cy = H * 0.33; }
+  else { cam.foc = Math.min(W * 0.925, H * 1.5); cam.cx = W * 0.68; cam.cy = H * 0.565; }
+  if (paper.t) gl.deleteTexture(paper.t);
+  paper.t = tex(W, H, gl.NEAREST); gl.bindFramebuffer(gl.FRAMEBUFFER, paper.f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, paper.t, 0);
+  gl.viewport(0, 0, W, H); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.useProgram(P_paper.p); gl.bindVertexArray(vaoFull);
+  gl.uniform2f(P_paper.u.u_res, W, H); gl.uniform1f(P_paper.u.u_dpr, dpr); gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+function setCam(t) {
+  cam.az = 0.16 * Math.sin(t * 0.05) + mxs * 0.12; const el = cam.el + mys * 0.03;
+  cam.C = [cam.tgt[0] + cam.dist * Math.sin(cam.az) * Math.cos(el), cam.tgt[1] + cam.dist * Math.sin(el), cam.tgt[2] + cam.dist * Math.cos(cam.az) * Math.cos(el)];
+  cam.f = norm(sub(cam.tgt, cam.C)); cam.r = norm(cross(cam.f, [0, 1, 0])); cam.u = cross(cam.r, cam.f);
+}
+function proj(p) { const d = sub(p, cam.C), z = dot(d, cam.f), s = cam.foc / z; return [cam.cx + dot(d, cam.r) * s, cam.cy - dot(d, cam.u) * s, z]; }
+
+/* ---------- drawing primitives ---------- */
+function seg2(x0, y0, x1, y1, w, al, col, z0, z1) {         // a stroke: a capsule in screen space, multiplied into the page
+  if (ln >= LMAX || !(al > 0.004)) return;
+  if (w < 0.5) { al *= w / 0.5; w = 0.5; }
+  let dx = x1 - x0, dy = y1 - y0; const L = Math.hypot(dx, dy); if (L > 1e-4) { dx /= L; dy /= L; } else { dx = 1; dy = 0; }
+  const pad = w + 1.5, nx = -dy * pad, ny = dx * pad, ex = dx * pad, ey = dy * pad; let o = ln * 6 * LS;
+  const put = (x, y, z) => { LV[o++] = x; LV[o++] = y; LV[o++] = x0; LV[o++] = y0; LV[o++] = x1; LV[o++] = y1; LV[o++] = w; LV[o++] = al; LV[o++] = col; LV[o++] = z; };
+  put(x0 - ex + nx, y0 - ey + ny, z0); put(x0 - ex - nx, y0 - ey - ny, z0); put(x1 + ex + nx, y1 + ey + ny, z1);
+  put(x1 + ex + nx, y1 + ey + ny, z1); put(x0 - ex - nx, y0 - ey - ny, z0); put(x1 + ex - nx, y1 + ey - ny, z1); ln++;
+}
+function seg3(a, b, w, al, col) {
+  const A = proj(a), B = proj(b); if (A[2] < NEAR || B[2] < NEAR) return;
+  seg2(A[0], A[1], B[0], B[1], w * clamp(cam.dist * 2 / (A[2] + B[2]), 0.7, 1.5) * dpr, al, col, A[2] - ZB, B[2] - ZB);
+}
+function dot3(p, w, al, col) { const A = proj(p); if (A[2] < NEAR) return; seg2(A[0], A[1], A[0], A[1], w * clamp(cam.dist / A[2], 0.7, 1.5) * dpr, al, col, A[2] - ZB * 2, A[2] - ZB * 2); }
+function tri(a, b, c, m, al) {
+  if (fn >= FMAX) return; let o = fn * 3 * FS_;
+  FV[o++] = a[0]; FV[o++] = a[1]; FV[o++] = a[2]; FV[o++] = m[0]; FV[o++] = m[1]; FV[o++] = m[2]; FV[o++] = al;
+  FV[o++] = b[0]; FV[o++] = b[1]; FV[o++] = b[2]; FV[o++] = m[0]; FV[o++] = m[1]; FV[o++] = m[2]; FV[o++] = al;
+  FV[o++] = c[0]; FV[o++] = c[1]; FV[o++] = c[2]; FV[o++] = m[0]; FV[o++] = m[1]; FV[o++] = m[2]; FV[o++] = al; fn++;
+}
+const tone = (n, dark) => TONES[Math.min(4, (dot(n, LIGHT) > 0.4 ? 0 : dot(n, LIGHT) > -0.04 ? 1 : 2) + (dark || 0))];
+const TOPO = new WeakMap();
+function topo(F) {                       // edges of a solid, each with the two faces it joins
+  let e = TOPO.get(F); if (e) return e; e = []; const map = new Map();
+  F.forEach((f, fi) => { for (let k = 0; k < f.length; k++) { const i = f[k], j = f[(k + 1) % f.length], key = i < j ? i * 64 + j : j * 64 + i, h = map.get(key); if (h) h[3] = fi; else { const ne = [i, j, fi, -1]; map.set(key, ne); e.push(ne); } } });
+  TOPO.set(F, e); return e;
+}
+const facing = [];
+function solid(V, F, al, la, dark, flatTone) {     // a convex body: faces toned by the light, outline heavy, folds light, hidden edges gone
+  let cx = 0, cy = 0, cz = 0; for (const v of V) { cx += v[0]; cy += v[1]; cz += v[2]; } cx /= V.length; cy /= V.length; cz /= V.length;
+  for (let fi = 0; fi < F.length; fi++) {
+    const f = F[fi], a = V[f[0]], b = V[f[1]], c = V[f[2]]; let n = cross(sub(b, a), sub(c, a));
+    let mx_ = 0, my_ = 0, mz_ = 0; for (const i of f) { mx_ += V[i][0]; my_ += V[i][1]; mz_ += V[i][2]; } mx_ /= f.length; my_ /= f.length; mz_ /= f.length;
+    if (n[0] * (mx_ - cx) + n[1] * (my_ - cy) + n[2] * (mz_ - cz) < 0) n = [-n[0], -n[1], -n[2]];
+    facing[fi] = n[0] * (cam.C[0] - mx_) + n[1] * (cam.C[1] - my_) + n[2] * (cam.C[2] - mz_) > 0;
+    if (al > 0.01) { const t = flatTone || tone(norm(n), dark); for (let k = 1; k + 1 < f.length; k++) tri(a, V[f[k]], V[f[k + 1]], t, al); }
+  }
+  if (la > 0.01) for (const e of topo(F)) { const f1 = facing[e[2]], f2 = e[3] >= 0 ? facing[e[3]] : !f1; if (f1 || f2) seg3(V[e[0]], V[e[1]], f1 !== f2 ? 1.55 : 0.75, la, 0); }
+}
+const BIP = [[0, 1, 2], [0, 2, 3], [0, 3, 1], [4, 2, 1], [4, 3, 2], [4, 1, 3]];
+function limb(a, b, r, ref, at, al, la, dark, flatTone) {    // one segment of a limb: a folded spindle
+  const d = sub(b, a); let u = cross(d, ref); if (vlen(u) < 1e-4 * vlen(d)) u = cross(d, [0.31, 0.2, 0.93]); u = norm(u); const v = norm(cross(d, u)), c = add(a, mul(d, at));
+  solid([a, add(c, mul(u, r)), add(c, add(mul(u, -0.5 * r), mul(v, 0.866 * r))), add(c, add(mul(u, -0.5 * r), mul(v, -0.866 * r))), b], BIP, al, la, dark, flatTone);
+}
+function flat(P, t, al, la, w) {         // a sheet: blade, shield
+  if (al > 0.01) for (let k = 1; k + 1 < P.length; k++) tri(P[0], P[k], P[k + 1], t, al);
+  if (la > 0.01) for (let i = 0; i < P.length; i++) seg3(P[i], P[(i + 1) % P.length], w, la, 0);
+}
+function splat(x, z, ax, az, major, minor, ink, wet, tear) {     // metres on the floor
+  if (sn >= SMAX || Math.abs(x) > GH - 0.2 || Math.abs(z) > GH - 0.2) return; wet = Math.max(wet, ink / 3.2); const s = 1 / (2 * GH), sd = R() * 6.283 + (tear ? 100 : 0);
+  const cx = x * s + 0.5, cz = z * s + 0.5, ux = ax * major * s, uz = az * major * s, vx = -az * minor * s, vz = ax * minor * s; let o = sn * 6 * SS;
+  const put = (lx, ly) => { SV[o++] = cx + ux * lx + vx * ly; SV[o++] = cz + uz * lx + vz * ly; SV[o++] = lx; SV[o++] = ly; SV[o++] = ink; SV[o++] = wet; SV[o++] = sd; };
+  put(-1, -1); put(1, -1); put(-1, 1); put(-1, 1); put(1, -1); put(1, 1); sn++;
+}
+
+/* ---------- the machines ---------- */
+const H_STEP = 1 / 120, SOAK = 4.0, LIFE = 6.6;
+let simT = 0, nStep = 0, phase = 'enter', phaseT = 0, bout = 0, fighters = [], duel = [], winner = null;
+let sparks = [], drops = [], pools = [], dp = [], dc = [], parts = [];
+const stats = { bouts: 0, strikes: 0, blocks: 0, cuts: 0, rams: 0, kills: 0, outs: 0, timeouts: 0, bad: 0 };
+let slowF = 1, slowUntil = 0, timeScale = 1, nowReal = 0;
+function slowmo(f, sec) { slowF = f; slowUntil = nowReal + sec; timeScale = Math.min(timeScale, Math.max(f, 0.3)); }
+const evlog = [];
+function say(s) { if (dev) evlog.push([+simT.toFixed(2), s]); cap.textContent = s; cap.classList.add('on'); say.t = nowReal; }
+say.t = 0;
+function hexId() { let s = ''; for (let i = 0; i < 4; i++) s += '0123456789abcdef'[Math.floor(R() * 16)]; return s; }
+
+const CORES = {
+  octa: s => ({ v: [[1.1, 0, 0], [-1.1, 0, 0], [0, 0.92, 0], [0, -0.92, 0], [0, 0, 1.3], [0, 0, -1.2]].map(p => mul(p, s)), f: [[0, 2, 4], [2, 1, 4], [1, 3, 4], [3, 0, 4], [2, 0, 5], [1, 2, 5], [3, 1, 5], [0, 3, 5]], z: 1.3 * s }),
+  box: s => { const v = []; for (const x of [-0.95, 0.95]) for (const y of [-0.74, 0.74]) for (const z of [-1.1, 1.1]) v.push([x * s, y * s, z * s]); return { v, f: [[0, 1, 3, 2], [4, 5, 7, 6], [0, 1, 5, 4], [2, 3, 7, 6], [0, 2, 6, 4], [1, 3, 7, 5]], z: 1.1 * s }; },
+  prism: s => { const v = [], f = [[0, 1, 2, 3, 4, 5], [6, 7, 8, 9, 10, 11]]; for (let k = 0; k < 2; k++) for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; v.push([Math.cos(a) * 0.95 * s, Math.sin(a) * 0.95 * s, (k ? -1.05 : 1.05) * s]); } for (let i = 0; i < 6; i++) f.push([i, (i + 1) % 6, 6 + (i + 1) % 6, 6 + i]); return { v, f, z: 1.05 * s }; },
+  wedge: s => { const t = [[0.92, -0.75], [-0.72, -1.0], [-0.28, 1.4]], v = []; for (const x of [-0.9, 0.9]) for (const p of t) v.push([x * s, p[0] * s, p[1] * s]); return { v, f: [[0, 1, 2], [3, 4, 5], [0, 1, 4, 3], [1, 2, 5, 4], [2, 0, 3, 5]], z: 1.4 * s }; },
+};
+function makeMachine(side) {
+  const sz = rr(0.92, 1.26), nL = pick([2, 3, 4, 4, 4, 6]), h0 = rr(0.46, 0.62) * sz, cs = rr(0.135, 0.185) * sz;
+  const core = CORES[pick(['octa', 'box', 'prism', 'wedge'])](cs), legLen = h0 * rr(0.68, 0.82), stance = cs + rr(0.2, 0.3) * sz, sx = R() < 0.5 ? 1 : -1;
+  const m = { id: hexId(), sz, nL, h0, cs, coreV: core.v, coreF: core.f, eyeZ: core.z, side, pos: [side * rr(0.75, 1.15), -(RING + 0.85)], mark: [side * 0.66, 0],
+    yaw: 0, yawV: 0, vel: [0, 0], h: h0, hV: 0, pitch: 0, pitchV: 0, roll: 0, rollV: 0, fall: 0, hp: 2, dark: 0,
+    state: 'enter', st: 0, born: simT, init: 2, circ: R() < 0.5 ? 1 : -1, flip: rr(2, 5), fillA: 0, lineA: 0, alive: true, ready: false, opp: null, r0: 1.3, stepR: 0.085 + 0.05 * sz, ph: R() * 6.28,
+    legs: [], arms: [], wound: null, trail: [], cut: null, target: null, aim: null, blocked: false, hitDone: false, flung: false, M: rotM(0, 0, 0), o: [0, h0, 0] };
+  m.o = [m.pos[0], h0, m.pos[1]];
+  const off = nL === 2 ? Math.PI / 2 : nL === 3 ? Math.PI / 3 : Math.PI / nL;
+  for (let i = 0; i < nL; i++) { const a = off + i * 2 * Math.PI / nL, dx = Math.sin(a), dz = Math.cos(a);
+    m.legs.push({ leg: true, dx, dz, hip: [dx * cs * 0.8, -cs * 0.3, dz * cs * 0.8], home: [dx * stance, dz * stance], l1: legLen, l2: legLen * rr(0.95, 1.1), foot: null, stepping: false, sp: 0, from: null, dur: 0.17, lift: 0.07 * sz, alive: true, grp: i % 2, j: null, cutT: -99 }); }
+  const armL = rr(0.2, 0.27) * sz, kind = R();
+  const arm = (s, tool) => ({ side: s, sh: [s * cs * 0.85, cs * 0.45, cs * 0.3], l1: armL, l2: armL * rr(0.9, 1.1), tool, alive: true, wt: [s * 0.1, 0, cs + 0.2 * sz], bd: [0, 0.4, 0.9], j: null, tip: null, dirW: [0, 0, 1], cutT: -99 });
+  const blade = k => ({ type: 'blade', len: rr(0.56, 0.78) * sz * k }), shield = () => ({ type: 'shield', w: rr(0.11, 0.145) * sz, h: rr(0.17, 0.21) * sz });
+  if (kind < 0.7) m.arms = [arm(sx, blade(1)), arm(-sx, shield())];
+  else if (kind < 0.85) m.arms = [arm(sx, blade(1)), arm(-sx, blade(0.72))];
+  else m.arms = [arm(sx, { type: 'lance', len: rr(0.86, 1.04) * sz }), arm(-sx, shield())];
+  return m;
+}
+const tx = (m, v) => add(m.o, rot(m.M, v));
+function weaponPose(m, name) { const s = m.arms[0].side, c = m.cs, z = m.sz;
+  if (name === 'chamber') return [[s * (c + 0.1 * z), c + 0.25 * z, -0.02 * z], norm([s * 0.32, 1, -0.5])];
+  if (name === 'follow') return [[-s * 0.16 * z, -0.04 * z, c + 0.3 * z], norm([-s * 0.82, -0.3, 0.5])];
+  if (name === 'recoil') return [[s * (c + 0.16 * z), c + 0.3 * z, 0.08 * z], norm([s * 0.55, 0.82, 0.12])];
+  if (name === 'carry') return [[s * (c + 0.11 * z), 0.02 * z, 0.1 * z], norm([s * 0.16, 1, -0.22])];
+  return [[s * 0.07 * z, c * 0.2, c + 0.26 * z], norm([-s * 0.14, 0.55, 1])];                 // guard
+}
+function offPose(m, block) { const a = m.arms[1], q = a.side, c = m.cs, z = m.sz;
+  if (a.tool.type === 'shield') return block ? [[q * 0.03 * z, c * 0.5, c + 0.3 * z], [0, 0, 1]] : [[q * (c + 0.1 * z), 0.02 * z, c + 0.15 * z], [0, 0, 1]];
+  return block ? [[q * 0.02 * z, c * 0.6, c + 0.28 * z], norm([-q * 0.9, 0.5, 0.2])] : [[q * (c + 0.12 * z), -0.02 * z, c + 0.16 * z], norm([q * 0.5, 0.25, 1])];
+}
+function shieldPts(m, a) {
+  const c = a.j[2], X = rot(m.M, [1, 0, 0]), Y = rot(m.M, [0.0, 0.96, -0.28]), w = a.tool.w, h = a.tool.h;
+  return [[-1, 0.62], [0, 0.82], [1, 0.62], [1, -0.1], [0.55, -0.68], [0, -1], [-0.55, -0.68], [-1, -0.1]].map(p => add(c, add(mul(X, p[0] * w), mul(Y, p[1] * h))));
+}
+function bladePts(m, a) {                // spine straight, edge tapering to the point
+  const d = a.dirW, up = rot(m.M, [0, 1, 0]); let e = sub(up, mul(d, dot(up, d))); const el = vlen(e);
+  e = el > 0.08 ? mul(e, 1 / el) : norm(cross(d, rot(m.M, [1, 0, 0])));
+  const w = 0.04 * m.sz, L = a.tool.len, wr = a.j[2];
+  return [add(wr, mul(e, -w)), add(wr, mul(e, 0.55 * w)), add(add(wr, mul(d, 0.8 * L)), mul(e, 0.45 * w)), add(add(wr, mul(d, L)), mul(e, 0.26 * w))];
+}
+function aimPos(o, t) { if (!t || !o) return null; if (t.kind === 'core' || !t.ref.j) return o.o; return t.kind === 'block' ? t.ref.j[2] : t.ref.j[1]; }
+function pickPart(d) {
+  const c = []; let lw = 0; for (const l of d.legs) if (l.alive) lw++;
+  for (const l of d.legs) if (l.alive) c.push([Math.min(1, 2.4 / lw), { kind: 'leg', ref: l }]);
+  if (d.arms[1].alive) c.push([1.0, { kind: 'arm', ref: d.arms[1] }]);
+  if (d.arms[0].alive) c.push([0.6, { kind: 'arm', ref: d.arms[0] }]);
+  c.push([d.hp < 2 ? 2.6 : 1.7, { kind: 'core' }]);
+  let t = 0; for (const x of c) t += x[0]; let r = R() * t; for (const x of c) { r -= x[0]; if (r <= 0) return x[1]; } return c[c.length - 1][1];
+}
+function startStrike(m, o, dx, dz, dist) {
+  m.state = 'strike'; m.st = 0; m.hitDone = false; m.flung = false; m.sT = 0.17; m.s0 = m.pos.slice(); m.sYaw = Math.atan2(dx, dz); stats.strikes++; if (dev) evlog.push([+simT.toFixed(2), m.id + ' strikes']);
+  const Wp = m.arms[0], reach = Wp.alive ? m.cs + 0.3 * m.sz + (Wp.tool.len || 0.2) * 0.9 : m.cs + 0.25 * m.sz;
+  m.blocked = Wp.alive && o.arms[1].alive && o.state === 'face' && R() < 0.36;
+  m.target = m.blocked ? { kind: 'block', ref: o.arms[1] } : pickPart(o);
+  if (m.blocked) { const adv = Math.max(0, dist - (reach + o.cs + 0.3 * o.sz - 0.04)); m.s1 = [m.pos[0] + dx * adv, m.pos[1] + dz * adv]; }
+  else {
+    const px = dz * Wp.side, pz = -dx * Wp.side; let e = [o.pos[0] + px * 0.5 + dx * 0.72, o.pos[1] + pz * 0.5 + dz * 0.72];
+    if (Math.hypot(e[0], e[1]) > 0.84 * RING || !Wp.alive) { const adv = Math.max(0, dist - reach * 0.72); e = [m.pos[0] + dx * adv, m.pos[1] + dz * adv]; }
+    m.s1 = e;
+  }
+}
+function resolveHit(a, d) {
+  a.hitDone = true; if (!d || !d.alive) return;
+  let dx = d.pos[0] - a.s0[0], dz = d.pos[1] - a.s0[1]; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
+  if (a.blocked) {
+    const S = d.arms[1], ip = S.j ? S.j[2] : [d.pos[0], d.h, d.pos[1]];
+    sparks.push({ p: ip.slice(), t: simT, n: 9, s: R() * 6.28 }); spill(ip, dx, dz, 3, 0.5, 0.35);
+    d.vel[0] += dx * 0.9; d.vel[1] += dz * 0.9; d.pitchV -= 1.2; a.kick = [-dx * 1.5, -dz * 1.5]; d.init = Math.min(d.init, rr(0.35, 0.8));
+    stats.blocks++; slowmo(0.3, 0.3); say(`${d.id} 格挡`); return;
+  }
+  if (!a.arms[0].alive) {                                              // nothing left to cut with: ram
+    d.vel[0] += dx * 2.3; d.vel[1] += dz * 2.3; d.pitchV -= 2.5; d.state = 'stagger'; d.st = 0; a.kick = [-dx * 0.8, -dz * 0.8]; stats.rams++;
+    if (R() < 0.3) d.cut = { part: pickPart(d), t: 0.12, dir: [dx, dz] };
+    slowmo(0.4, 0.22); say(`${a.id} 撞向 ${d.id}`); return;
+  }
+  const part = a.target && a.target.kind !== 'block' ? a.target : pickPart(d), ip = (aimPos(d, part) || d.o).slice();
+  sparks.push({ p: ip.slice(), t: simT, n: 5, s: R() * 6.28 }); spill(ip, dx, dz, 11, 1, 0.8);
+  d.cut = { part, t: 0.2, dir: [dx, dz] };
+  d.vel[0] += dx * 1.2; d.vel[1] += dz * 1.2; d.pitchV -= 2.2; d.rollV += rr(-2, 2); d.state = 'stagger'; d.st = 0;
+  slowmo(0.16, 0.62);
+}
+function applyCut(d, c) {
+  const p = c.part; stats.cuts++;
+  if (p.kind === 'core') { d.hp--; if (d.hp <= 0) return kill(d, c.dir); d.dark = 1; d.wound = { t: simT }; say(`${d.id} 被击中`); return; }
+  const g = p.ref; if (!g.alive) return; g.alive = false; g.cutT = simT;
+  const v = [c.dir[0] * rr(0.5, 1.2), rr(0.7, 1.5), c.dir[1] * rr(0.5, 1.2)], X = rot(d.M, [1, 0, 0]);
+  if (g.leg) { if (g.j) dropLimb(g.j, v, 0.05 * d.sz, X); if (!d.legs.some(l => l.alive)) d.fall = rr(0.35, 0.6) * (R() < 0.5 ? -1 : 1); say(`${d.id} 断了一条腿`); }
+  else {
+    if (g.j) { dropLimb(g.j, v, 0.04 * d.sz, X); dropTool(d, g, v); }
+    say(`${d.id} 丢了${g.tool.type === 'shield' ? '盾' : g.tool.type === 'lance' ? '长枪' : '剑'}`);
+    if (g === d.arms[0] && d.arms[1].alive && d.arms[1].tool.type !== 'shield') d.arms.reverse();
+  }
+}
+function kill(d, dir) {
+  const v = () => [dir[0] * rr(0.2, 1.3) + rr(-0.5, 0.5), rr(0.6, 2.0), dir[1] * rr(0.2, 1.3) + rr(-0.5, 0.5)], X = rot(d.M, [1, 0, 0]);
+  for (const l of d.legs) if (l.alive && l.j) dropLimb(l.j, v(), 0.05 * d.sz, X);
+  for (const a of d.arms) if (a.alive && a.j) { const w = v(); dropLimb(a.j, w, 0.04 * d.sz, X); dropTool(d, a, w); }
+  const w = v(), base = dropRigid(d.coreV.map(p => tx(d, p)), [w[0] * 0.6, w[1] * 0.6, w[2] * 0.6], 0.5);
+  parts.push({ k: 'solid', idx: d.coreV.map((_, i) => base + i), F: d.coreF, dark: d.dark, t0: simT, soak: false, r: d.cs * 1.5 });
+  pools.push({ x: d.pos[0], z: d.pos[1], t: 0, n: 0 }); spill(d.o, dir[0], dir[1], 20, 1.2, 1);
+  d.alive = false; stats.kills++; say(`${d.id} 倒下 · ${d.opp.id} 胜`); endBout(d.opp); slowmo(0.2, 0.9);
+}
+function endBout(w) { phase = 'end'; phaseT = 0; winner = w; }
+function addPts(pts, vfn) { const base = dp.length; pts.forEach((p, i) => { const v = vfn(i); dp.push({ p: p.slice(), q: sub(p, mul(v, H_STEP)), hit: false }); }); return base; }
+function stick(i, j) { dc.push({ i, j, L: vlen(sub(dp[i].p, dp[j].p)), t0: simT }); }
+function dropLimb(pts, v, r, ref) {      // a severed limb: points joined by rigid sticks, left to fall
+  const base = addPts(pts, i => [v[0] * (1 + i * 0.25), v[1], v[2] * (1 + i * 0.25)]);
+  for (let i = 0; i + 1 < pts.length; i++) { stick(base + i, base + i + 1); parts.push({ k: 'limb', a: base + i, b: base + i + 1, r: r * (i ? 0.72 : 1), at: i ? 0.2 : 0.3, ref, t0: simT, soak: false }); }
+}
+function dropRigid(pts, v, spin) { const base = addPts(pts, () => [v[0] + rr(-spin, spin), v[1] + rr(-spin, spin), v[2] + rr(-spin, spin)]); for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) stick(base + i, base + j); return base; }
+function dropTool(m, a, v) {
+  if (!a.j) return;
+  if (a.tool.type === 'shield') { const pts = shieldPts(m, a), base = dropRigid(pts, v, 0.7); parts.push({ k: 'flat', idx: pts.map((_, i) => base + i), tone: T_HANADA, w: 1.5, t0: simT, soak: false, r: a.tool.w * 1.2, ink: 0.42 }); }
+  else if (a.tool.type === 'blade') { const pts = bladePts(m, a), base = dropRigid(pts, [v[0] * 1.3, v[1] * 1.2, v[2] * 1.3], 0.9); parts.push({ k: 'flat', idx: pts.map((_, i) => base + i), tone: T_KACHI, w: 1.2, t0: simT, soak: false, r: 0.05, ink: 0.85, long: [base, base + 3] }); }
+  else { const base = addPts([a.j[2], a.tip], () => [v[0] * 1.3 + rr(-0.5, 0.5), v[1] * 1.2, v[2] * 1.3 + rr(-0.5, 0.5)]); stick(base, base + 1); parts.push({ k: 'limb', a: base, b: base + 1, r: 0.024 * m.sz, at: 0.08, ref: [0, 1, 0], tone: T_KACHI, t0: simT, soak: false, ink: 0.8 }); }
+}
+function spill(p, dx, dz, n, k, m) { for (let i = 0; i < n && drops.length < 220; i++) { const a = rr(-0.9, 0.9), c = Math.cos(a), s = Math.sin(a), sp = rr(0.4, 2.6) * k; drops.push({ p: p.slice(), v: [(dx * c - dz * s) * sp, rr(0.2, 2.2) * k, (dz * c + dx * s) * sp], m: rr(0.3, 1) * m }); } }
+
+function updMachine(m, dt) {
+  m.st += dt;
+  const o = m.opp && m.opp.alive && m.opp.state !== 'out' ? m.opp : null;
+  let la = 0; for (const l of m.legs) if (l.alive) la++;
+  const mob = la === 0 ? 0 : (0.4 + 0.6 * la / m.nL) * (la === 1 ? 0.55 : 1);
+  const ox = o ? o.pos[0] - m.pos[0] : -m.pos[0], oz = o ? o.pos[1] - m.pos[1] : -m.pos[1], dist = Math.hypot(ox, oz) || 1e-6, dx = ox / dist, dz = oz / dist;
+  let vx = 0, vz = 0, yawT = Math.atan2(dx, dz), crouch = 0, lean = 0, kin = false, wName = 'guard', wU = -1, block = false;
+  const range = () => { const rad = clamp((dist - m.r0) * 2.0, -0.7, 0.7); vx += dx * rad; vz += dz * rad; };
+  const edge = () => { const pr = Math.hypot(m.pos[0], m.pos[1]); if (pr > 0.58 * RING) { const k = (pr - 0.58 * RING) * 2.4; vx -= m.pos[0] / pr * k; vz -= m.pos[1] / pr * k; } };
+  if (m.cut) { m.cut.t -= dt; if (m.cut.t <= 0) { const c = m.cut; m.cut = null; applyCut(m, c); if (!m.alive) return; } }
+  if (m.state !== 'out') { const age = simT - m.born; m.lineA = sstep(0, 0.5, age); m.fillA = sstep(0.25, 1.3, age); }
+  switch (m.state) {
+    case 'enter': case 'wait': {
+      const ex = m.mark[0] - m.pos[0], ez = m.mark[1] - m.pos[1], ed = Math.hypot(ex, ez); wName = 'carry';
+      if (ed > 0.05 && mob > 0) { const sp = Math.min(0.95, ed * 2.2 + 0.1); vx = ex / ed * sp; vz = ez / ed * sp; if (ed > 0.4) yawT = Math.atan2(ex, ez); }
+      m.ready = ed <= 0.08 || mob === 0; break; }
+    case 'rei': lean = m.st < 0.55 ? 0.42 : 0; wName = 'carry'; break;
+    case 'idle': wName = 'carry'; break;
+    case 'face': {
+      range(); vx += dz * m.circ * 0.15; vz -= dx * m.circ * 0.15; edge();
+      m.flip -= dt; if (m.flip <= 0) { m.circ = -m.circ; m.flip = rr(2, 5); }
+      m.init -= dt;
+      if (m.init <= 0 && o && phase === 'fight' && dist < m.r0 + 0.5 && (o.state === 'face' || o.state === 'recover' || o.state === 'idle' || o.state === 'stagger')) { m.state = 'windup'; m.st = 0; }
+      break; }
+    case 'windup': {
+      crouch = 0.08 * m.h0 * Math.min(1, m.st / 0.3); lean = -0.13; vx = -dx * 0.12; vz = -dz * 0.12; wName = 'chamber'; wU = sstep(0, 0.42, m.st);
+      if (!o) { m.state = 'face'; m.st = 0; m.init = 1; } else if (m.st >= 0.5) startStrike(m, o, dx, dz, dist);
+      break; }
+    case 'strike': {
+      kin = true; const u = Math.min(1, m.st / m.sT), e = 1 - Math.pow(1 - u, 3);
+      m.pos[0] = mix(m.s0[0], m.s1[0], e); m.pos[1] = mix(m.s0[1], m.s1[1], e); yawT = m.sYaw; lean = 0.24; crouch = 0.05 * m.h0; wName = 'strike'; wU = m.blocked ? Math.min(u * 1.2, 0.5) : u;
+      m.aim = aimPos(o, m.target);
+      if (u >= 0.5 && !m.hitDone) resolveHit(m, o);
+      if (u >= 1) { m.state = m.blocked ? 'recoil' : 'zanshin'; m.st = 0; m.init = rr(2.0, 3.8); m.aim = null; if (m.kick) { m.vel = m.kick; m.kick = null; kin = false; } }
+      break; }
+    case 'zanshin': wName = 'follow'; lean = 0.12; crouch = 0.05 * m.h0; if (m.st < 0.45) yawT = m.sYaw; if (m.st > 0.8) { m.state = 'recover'; m.st = 0; } break;
+    case 'recover': if (o) range(); edge(); if (m.st > 0.55) { m.state = phase === 'fight' ? 'face' : 'idle'; m.st = 0; } break;
+    case 'recoil': wName = 'recoil'; lean = -0.2; edge(); if (m.st > 0.6) { m.state = phase === 'fight' ? 'face' : 'idle'; m.st = 0; m.init = rr(1.4, 2.8); } break;
+    case 'stagger': lean = -0.1; edge(); if (m.st > 0.75) { m.state = phase === 'fight' ? 'face' : 'idle'; m.st = 0; m.init = Math.max(m.init, rr(0.5, 1.5)); } break;
+    case 'out': { const pr = Math.hypot(m.pos[0], m.pos[1]) || 1; vx = m.pos[0] / pr * 0.5; vz = m.pos[1] / pr * 0.5; yawT = Math.atan2(m.pos[0], m.pos[1]); m.fillA = 1 - sstep(0, 0.9, m.st); m.lineA = 1 - sstep(0.5, 1.7, m.st); if (m.st > 1.7) m.alive = false; break; }
+  }
+  if (o && o.state === 'strike' && o.blocked) block = true;
+
+  if (!kin) {
+    const top = 0.95 * mob, sp = Math.hypot(vx, vz); if (sp > top) { vx *= top / (sp || 1); vz *= top / (sp || 1); }
+    const k = 1 - Math.exp(-dt * (mob > 0 ? 6 : 3)); m.vel[0] += (vx - m.vel[0]) * k; m.vel[1] += (vz - m.vel[1]) * k;
+    m.pos[0] += m.vel[0] * dt; m.pos[1] += m.vel[1] * dt;
+  } else m.vel[0] = m.vel[1] = 0;
+  m.yawV += (wrap(yawT - m.yaw) * 70 - m.yawV * 15) * dt * (mob > 0 ? 1 : 0.3); m.yaw += m.yawV * dt;
+  const support = la === 0 ? m.cs * 0.95 / m.h0 : 0.8 + 0.2 * la / m.nL;
+  const hT = m.h0 * support - crouch + Math.sin(simT * 1.6 + m.ph) * 0.006 * m.sz;
+  m.hV += ((hT - m.h) * 90 - m.hV * 14) * dt; m.h += m.hV * dt; if (m.h < m.cs * 0.9) { m.h = m.cs * 0.9; m.hV = Math.max(0, m.hV); }
+  let cxl = 0, czl = 0; if (la > 0 && la < m.nL) { for (const l of m.legs) if (l.alive) { cxl += l.home[0]; czl += l.home[1]; } cxl /= la; czl /= la; }
+  const pT = lean + clamp(-czl * 0.9, -0.3, 0.3), rT = clamp(cxl * 0.9, -0.3, 0.3) + (la === 0 ? m.fall : 0);
+  m.pitchV += ((pT - m.pitch) * 80 - m.pitchV * 11) * dt; m.pitch += m.pitchV * dt;
+  m.rollV += ((rT - m.roll) * 80 - m.rollV * 11) * dt; m.roll += m.rollV * dt;
+  m.M = rotM(m.yaw, m.pitch, m.roll); m.o = [m.pos[0], m.h, m.pos[1]];
+
+  // arms
+  const Wp = m.arms[0], Sp = m.arms[1];
+  if (Wp.alive) {
+    const len = Wp.tool.len || 0.2;
+    if (wName === 'strike') {
+      const A = weaponPose(m, 'chamber'), B = weaponPose(m, 'follow'), e = wU * wU * wU * (wU * (wU * 6 - 15) + 10);
+      let Mid = [Wp.side * 0.1 * m.sz, m.cs + 0.1 * m.sz, m.cs + 0.36 * m.sz], bdM = [0, 0.12, 1];
+      if (m.aim) {                                  // carry the blade through the part it was sent for
+        const pl = rotT(m.M, sub(m.aim, m.o)), v = sub(pl, Wp.sh), L = vlen(v) || 1, dl = mul(v, 1 / L);
+        Mid = add(Wp.sh, mul(dl, clamp(L - len * 0.6, 0.05, (Wp.l1 + Wp.l2) * 0.94))); bdM = dl;
+      }
+      Wp.wt = bez3(A[0], sub(mul(Mid, 2), mul(add(A[0], B[0]), 0.5)), B[0], e);
+      Wp.bd = norm(bez3(A[1], sub(mul(bdM, 2), mul(add(A[1], B[1]), 0.5)), B[1], e));
+    } else {
+      let T = weaponPose(m, wName); if (wName === 'chamber') { const Gd = weaponPose(m, 'guard'); T = [lerp3(Gd[0], T[0], wU), norm(lerp3(Gd[1], T[1], wU))]; }
+      const k = 1 - Math.exp(-dt * (wName === 'chamber' ? 30 : 9)), sway = Math.sin(simT * 1.3 + m.ph) * 0.012 * m.sz;
+      Wp.wt = lerp3(Wp.wt, add(T[0], [0, sway, 0]), k); Wp.bd = norm(lerp3(Wp.bd, T[1], k));
+    }
+    const shp = tx(m, Wp.sh); Wp.j = [shp, ...ik(shp, tx(m, Wp.wt), Wp.l1, Wp.l2, rot(m.M, [Wp.side * 0.7, -0.6, -0.5]))];
+    Wp.dirW = rot(m.M, Wp.bd); const tip = add(Wp.j[2], mul(Wp.dirW, len));
+    if (m.state === 'strike') {
+      const u = m.st / m.sT;
+      if (u > 0.3 && u < 0.86) m.trail.push({ p: tip.slice(), t: simT });
+      if (u > 0.62 && !m.flung && Wp.tip) { m.flung = true; const tv = mul(sub(tip, Wp.tip), 0.35 / dt); for (let i = 0; i < 5 && drops.length < 220; i++) drops.push({ p: tip.slice(), v: [tv[0] * rr(0.5, 1.1) + rr(-0.4, 0.4), Math.max(0.2, tv[1] * 0.4) + rr(0, 1.2), tv[2] * rr(0.5, 1.1) + rr(-0.4, 0.4)], m: rr(0.25, 0.6) }); }
+    }
+    Wp.tip = tip;
+  }
+  while (m.trail.length && simT - m.trail[0].t > 0.34) m.trail.shift();
+  if (Sp.alive) {
+    const T = offPose(m, block), k = 1 - Math.exp(-dt * (block ? 45 : 8)); Sp.wt = lerp3(Sp.wt, T[0], k); Sp.bd = norm(lerp3(Sp.bd, T[1], k));
+    const shp = tx(m, Sp.sh); Sp.j = [shp, ...ik(shp, tx(m, Sp.wt), Sp.l1, Sp.l2, rot(m.M, [Sp.side * 0.7, -0.6, -0.5]))];
+    Sp.dirW = rot(m.M, Sp.bd); Sp.tip = Sp.tool.len ? add(Sp.j[2], mul(Sp.dirW, Sp.tool.len)) : null;
+  }
+  // legs: plant a foot, leave it, step when the body has moved away from it
+  const fw = [Math.sin(m.yaw), Math.cos(m.yaw)], rg = [Math.cos(m.yaw), -Math.sin(m.yaw)];
+  const busy = [false, false]; let nBusy = 0; for (const l of m.legs) if (l.alive && l.stepping) { busy[l.grp] = true; nBusy++; }
+  for (const l of m.legs) { if (!l.alive) continue;
+    const hx = m.pos[0] + rg[0] * l.home[0] + fw[0] * l.home[1] + m.vel[0] * 0.14, hz = m.pos[1] + rg[1] * l.home[0] + fw[1] * l.home[1] + m.vel[1] * 0.14;
+    if (!l.foot) l.foot = [hx, 0, hz];
+    if (l.stepping) { l.sp += dt / l.dur; const u = Math.min(1, l.sp), e = u * u * (3 - 2 * u);
+      l.foot = [mix(l.from[0], hx, e), Math.sin(Math.PI * u) * l.lift, mix(l.from[2], hz, e)];
+      if (u >= 1) { l.stepping = false; l.foot[1] = 0; if (m.fillA > 0.9) splat(l.foot[0], l.foot[2], 1, 0, 0.011 + 0.006 * m.sz, 0.011 + 0.006 * m.sz, 0.15, 0.07); } }
+    else { const d = Math.hypot(l.foot[0] - hx, l.foot[2] - hz), far = d > m.stepR * 2.4, others = m.nL <= 3 ? nBusy > 0 : busy[1 - l.grp];
+      if ((d > m.stepR && !others) || far) { l.stepping = true; l.sp = 0; l.from = l.foot.slice(); l.dur = far ? 0.09 : 0.17; busy[l.grp] = true; nBusy++; } }
+    const hip = tx(m, l.hip), ow = [rg[0] * l.dx + fw[0] * l.dz, rg[1] * l.dx + fw[1] * l.dz];
+    const pole = m.nL === 2 ? [fw[0] * 0.7 + ow[0] * 0.2, 0.6, fw[1] * 0.7 + ow[1] * 0.2] : [ow[0] * 0.7, 0.9, ow[1] * 0.7];
+    l.j = [hip, ...ik(hip, l.foot, l.l1, l.l2, pole)];
+  }
+  // a wound drips for a while
+  const drip = (t0, local) => { if (simT - t0 < 2.6 && R() < dt * 9 * (1 - (simT - t0) / 2.6) && drops.length < 220) drops.push({ p: tx(m, local), v: [m.vel[0] + rr(-0.2, 0.2), rr(-0.2, 0.5), m.vel[1] + rr(-0.2, 0.2)], m: rr(0.25, 0.7) }); };
+  for (const l of m.legs) if (!l.alive) drip(l.cutT, l.hip);
+  for (const a of m.arms) if (!a.alive) drip(a.cutT, a.sh);
+  if (m.wound) drip(m.wound.t, [0, -m.cs * 0.6, 0]);
+  if (!(Number.isFinite(m.pos[0]) && Number.isFinite(m.pos[1]) && Number.isFinite(m.h) && Number.isFinite(m.yaw))) { stats.bad++; m.alive = false; }
+}
+
+function manager(dt) {
+  phaseT += dt;
+  const [A, B] = duel;
+  if (phase === 'enter') {
+    if (A && B && A.ready && B.ready && simT - A.born > 1.4 && simT - B.born > 1.4) { phase = 'rei'; phaseT = 0; A.state = B.state = 'rei'; A.st = B.st = 0; bout++; stats.bouts = bout; say(`第 ${String(bout).padStart(2, '0')} 回合 · ${A.id} — ${B.id}`); }
+    else if (phaseT > 14) { for (const m of duel) if (m && !m.ready) m.pos = m.mark.slice(); }
+  } else if (phase === 'rei') {
+    if (phaseT > 1.05) { phase = 'fight'; phaseT = 0; A.state = B.state = 'face'; A.st = B.st = 0; A.init = rr(1.2, 2.6); B.init = rr(1.6, 3.2); }
+  } else if (phase === 'fight') {
+    for (const m of duel) if (m.alive && m.state !== 'strike' && Math.hypot(m.pos[0], m.pos[1]) > RING + 0.1) { m.state = 'out'; m.st = 0; m.cut = null; stats.outs++; say(`${m.id} 出界 · ${m.opp.id} 胜`); endBout(m.opp); return; }
+    if (phaseT > 70) { const sc = m => m.hp * 2 + m.legs.filter(l => l.alive).length + m.arms.filter(a => a.alive).length; const w = sc(A) <= sc(B) ? A : B; stats.timeouts++; w.cut = null; kill(w, [0, 0]); say(`${w.id} 撑不住了 · ${w.opp.id} 胜`); }
+  } else if (phase === 'end') {
+    if (phaseT > 2.6 && winner && winner.alive && (winner.state === 'idle' || winner.state === 'face' || phaseT > 5)) {
+      const w = winner, mobile = w.legs.some(l => l.alive), side = w.pos[0] >= 0 ? 1 : -1;
+      w.state = 'wait'; w.st = 0; w.ready = false; w.cut = null; w.mark = mobile ? [side * 0.66, 0] : w.pos.slice();
+      const c = makeMachine(-side);
+      if (!mobile) { let ux = -w.pos[0], uz = -w.pos[1]; const L = Math.hypot(ux, uz); if (L > 0.15) { ux /= L; uz /= L; } else { ux = -side; uz = 0; } c.mark = [w.pos[0] + ux * 1.32, w.pos[1] + uz * 1.32]; }
+      c.opp = w; w.opp = c; c.r0 = w.r0 = 1.3 * (c.sz + w.sz) / 2; fighters.push(c); duel = [w, c]; phase = 'enter'; phaseT = 0; winner = null; say(`${c.id} 上场`);
+    } else if (phaseT > 2.6 && (!winner || !winner.alive)) startDuel();
+  }
+}
+function startDuel() {
+  const a = makeMachine(-1), b = makeMachine(1); a.opp = b; b.opp = a; a.r0 = b.r0 = 1.3 * (a.sz + b.sz) / 2; fighters.push(a, b); duel = [a, b]; phase = 'enter'; phaseT = 0; winner = null;
+}
+function physics(dt) {
+  // two bodies cannot share a place
+  const [A, B] = duel; if (A && B && A.alive && B.alive && A.state !== 'strike' && B.state !== 'strike' && A.state !== 'out' && B.state !== 'out') {
+    const dx = B.pos[0] - A.pos[0], dz = B.pos[1] - A.pos[1], d = Math.hypot(dx, dz) || 1e-6, min = (A.cs + B.cs) * 1.3 + 0.2;
+    if (d < min) { const k = (min - d) / d * 0.5; A.pos[0] -= dx * k; A.pos[1] -= dz * k; B.pos[0] += dx * k; B.pos[1] += dz * k; }
+  }
+  // severed parts: Verlet points held together by sticks
+  for (const a of dp) { const vx = (a.p[0] - a.q[0]) * 0.996, vy = (a.p[1] - a.q[1]) * 0.996, vz = (a.p[2] - a.q[2]) * 0.996; a.q[0] = a.p[0]; a.q[1] = a.p[1]; a.q[2] = a.p[2]; a.p[0] += vx; a.p[1] += vy - 9.8 * dt * dt; a.p[2] += vz;
+    if (a.p[1] < 0.004) { const vyn = a.p[1] - a.q[1]; a.p[1] = 0.004; a.q[1] = 0.004 + vyn * 0.25; a.q[0] = a.p[0] - (a.p[0] - a.q[0]) * 0.5; a.q[2] = a.p[2] - (a.p[2] - a.q[2]) * 0.5; if (!a.hit && vyn < -0.012) { a.hit = true; splat(a.p[0], a.p[2], 1, 0, rr(0.018, 0.04), rr(0.018, 0.035), 0.6, 0.3); } } }
+  for (let it = 0; it < 4; it++) for (const c of dc) { const a = dp[c.i], b = dp[c.j]; const dx = b.p[0] - a.p[0], dy = b.p[1] - a.p[1], dz = b.p[2] - a.p[2], d = Math.hypot(dx, dy, dz) || 1e-6, k = (d - c.L) / d * 0.5; a.p[0] += dx * k; a.p[1] += dy * k; a.p[2] += dz * k; b.p[0] -= dx * k; b.p[1] -= dy * k; b.p[2] -= dz * k; }
+  for (const c of parts) if (!c.soak && simT - c.t0 > SOAK) {        // what lies on the paper turns back into ink
+    c.soak = true;
+    if (c.k === 'limb' || c.long) { const a = dp[c.k === 'limb' ? c.a : c.long[0]].p, b = dp[c.k === 'limb' ? c.b : c.long[1]].p; let ax = b[0] - a[0], az = b[2] - a[2]; const L = Math.hypot(ax, az) || 1e-6; ax /= L; az /= L; splat((a[0] + b[0]) / 2, (a[2] + b[2]) / 2, ax, az, L / 2 + 0.02, c.long ? 0.03 : c.r * 0.9, c.ink || 0.5, 0.5); }
+    else { let x = 0, z = 0; for (const i of c.idx) { x += dp[i].p[0]; z += dp[i].p[2]; } x /= c.idx.length; z /= c.idx.length; splat(x, z, 1, 0, c.r, c.r, c.ink || 0.62, 0.85); }
+  }
+  if (parts.length) { parts = parts.filter(c => simT - c.t0 < LIFE); dc = dc.filter(c => simT - c.t0 < LIFE); if (!parts.length) { dp = []; dc = []; } }
+  // ink in the air
+  for (const d of drops) { d.v[1] -= 9.8 * dt; d.p[0] += d.v[0] * dt; d.p[1] += d.v[1] * dt; d.p[2] += d.v[2] * dt;
+    if (d.p[1] <= 0) { const sp = Math.hypot(d.v[0], d.v[2]), ax = sp > 1e-4 ? d.v[0] / sp : 1, az = sp > 1e-4 ? d.v[2] / sp : 0; splat(d.p[0], d.p[2], ax, az, (0.011 + 0.011 * sp) * (0.5 + d.m), 0.006 + 0.013 * d.m, 0.45 + 0.5 * d.m, 0.1 + 0.3 * d.m, sp > 0.5); d.dead = true; } }
+  drops = drops.filter(d => !d.dead);
+  for (const p of pools) { p.t += dt; while (p.n < 24 && p.t > p.n * 0.06) { const u = p.n / 24; splat(p.x + rr(-0.07, 0.07), p.z + rr(-0.07, 0.07), 1, 0, 0.06 + 0.2 * u, 0.06 + 0.2 * u, mix(0.98, 0.42, u), 1); p.n++; } }
+  pools = pools.filter(p => p.n < 24);
+}
+function step(dt) {
+  simT += dt; nStep++; if (empty) { physics(dt); return; }
+  for (const m of fighters) if (m.alive) updMachine(m, dt);
+  physics(dt); manager(dt);
+  fighters = fighters.filter(m => m.alive);
+}
+
+/* ---------- drawing ---------- */
+function drawMachine(m) {
+  const al = m.fillA, la = m.lineA, X = rot(m.M, [1, 0, 0]);
+  solid(m.coreV.map(p => tx(m, p)), m.coreF, al, la, m.dark);
+  dot3(tx(m, [0, m.cs * 0.1, m.eyeZ * 1.03]), 2.3, la, 2);
+  for (const l of m.legs) { if (!l.alive || !l.j) continue; limb(l.j[0], l.j[1], 0.05 * m.sz, X, 0.3, al, la, m.dark); limb(l.j[1], l.j[2], 0.036 * m.sz, X, 0.2, al, la, m.dark); }
+  for (const a of m.arms) { if (!a.alive || !a.j) continue;
+    limb(a.j[0], a.j[1], 0.04 * m.sz, X, 0.3, al, la, m.dark); limb(a.j[1], a.j[2], 0.03 * m.sz, X, 0.2, al, la, m.dark);
+    if (a.tool.type === 'shield') { const P = shieldPts(m, a); let n = cross(sub(P[2], P[0]), sub(P[5], P[0])); if (dot(n, sub(cam.C, P[0])) < 0) n = mul(n, -1); flat(P, tone(norm(n), 1), al, la, 1.6); seg3(P[1], P[5], 0.9, la, 0); }
+    else { const wr = a.j[2], d = a.dirW;
+      seg3(sub(wr, mul(d, 0.11 * m.sz)), wr, 2.2, la, 0);
+      if (a.tool.type === 'lance') limb(wr, add(wr, mul(d, a.tool.len)), 0.024 * m.sz, X, 0.08, al, la, 0, T_KACHI);
+      else { const P = bladePts(m, a); flat(P, T_KACHI, al, la, 1.1); seg3(P[0], add(wr, sub(P[1], P[0])), 2.4, la, 0); } } }
+  // the stroke the blade leaves in the air
+  const T = m.trail; for (let i = 0; i + 1 < T.length; i++) { const age = simT - T[i].t, k = (i + 0.5) / (T.length - 1); seg3(T[i].p, T[i + 1].p, 0.7 + 5.6 * Math.pow(Math.sin(Math.PI * k), 1.4), (1 - age / 0.34) * 0.9 * la, 0); }
+}
+function drawScene() {
+  for (const c of parts) { const age = simT - c.t0, al = 1 - sstep(SOAK, LIFE - 0.4, age), la = 1 - sstep(SOAK + 0.6, LIFE, age);
+    if (c.k === 'limb') limb(dp[c.a].p, dp[c.b].p, c.r, c.ref, c.at, al, la, 0, c.tone);
+    else if (c.k === 'solid') solid(c.idx.map(i => dp[i].p), c.F, al, la, c.dark);
+    else flat(c.idx.map(i => dp[i].p), c.tone, al, la, c.w); }
+  for (const m of fighters) drawMachine(m);
+  for (const d of drops) dot3(d.p, 0.9 + 1.3 * d.m, 0.9, 0);
+  for (const s of sparks) { const u = (simT - s.t) / 0.24; if (u >= 1) continue; const P = proj(s.p); if (P[2] < NEAR) continue;
+    for (let i = 0; i < s.n; i++) { const a = s.s + i * 6.2832 / s.n + Math.sin(i * 12.9) * 0.3, r0 = (5 + 30 * u) * dpr, r1 = r0 + (15 * (1 - u) + 3) * dpr; seg2(P[0] + Math.cos(a) * r0, P[1] + Math.sin(a) * r0, P[0] + Math.cos(a) * r1, P[1] + Math.sin(a) * r1, 1.1 * dpr, 1 - u, 2, NEAR, NEAR); } }
+  sparks = sparks.filter(s => simT - s.t < 0.24);
+}
+let inkN = 0;
+function inkStep() {
+  gl.disable(gl.DEPTH_TEST); gl.depthMask(false); gl.viewport(0, 0, G, G);
+  if (sn) { gl.bindFramebuffer(gl.FRAMEBUFFER, ga.f); gl.enable(gl.BLEND); gl.blendEquation(gl.MAX); gl.useProgram(P_splat.p);
+    gl.bindVertexArray(vaoSplat); gl.bindBuffer(gl.ARRAY_BUFFER, bufSplat); gl.bufferSubData(gl.ARRAY_BUFFER, 0, SV.subarray(0, sn * 6 * SS)); gl.drawArrays(gl.TRIANGLES, 0, sn * 6); sn = 0; gl.blendEquation(gl.FUNC_ADD); }
+  gl.disable(gl.BLEND); gl.bindFramebuffer(gl.FRAMEBUFFER, gb.f); gl.useProgram(P_sim.p); gl.bindVertexArray(vaoFull); const u = P_sim.u;
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, kf.t); gl.uniform1i(u.u_k, 1);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, ga.t); gl.uniform1i(u.u_t, 0);
+  gl.uniform1i(u.u_n, G); gl.uniform1f(u.u_time, inkN % 1009); gl.uniform1f(u.u_rate, 0.14); gl.uniform1f(u.u_evap, inkN % 5 === 0 ? 1 : 0); gl.uniform1f(u.u_fade, inkN % 34 === 0 ? 1 : 0);
+  gl.drawArrays(gl.TRIANGLES, 0, 3); const s = ga; ga = gb; gb = s; inkN++;
+  gl.depthMask(true);
+}
+function camUniforms(u) { gl.uniform2f(u.u_res, W, H); gl.uniform2f(u.u_pp, cam.cx, cam.cy); gl.uniform3fv(u.u_C, cam.C); gl.uniform3fv(u.u_r, cam.r); gl.uniform3fv(u.u_u, cam.u); gl.uniform3fv(u.u_f, cam.f); gl.uniform1f(u.u_foc, cam.foc); }
+function render(t) {
+  setCam(t); ln = 0; fn = 0; drawScene();
+  // where the bodies keep the light off the floor
+  gl.bindFramebuffer(gl.FRAMEBUFFER, sh.f); gl.viewport(0, 0, SHN, SHN); gl.disable(gl.DEPTH_TEST); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.bindVertexArray(vaoFill); gl.bindBuffer(gl.ARRAY_BUFFER, bufFill); if (fn) gl.bufferSubData(gl.ARRAY_BUFFER, 0, FV.subarray(0, fn * 3 * FS_));
+  if (fn) { gl.enable(gl.BLEND); gl.blendEquation(gl.MAX); gl.useProgram(P_shadow.p); gl.uniform3fv(P_shadow.u.u_L, LIGHT); gl.uniform1f(P_shadow.u.u_g, GH); gl.drawArrays(gl.TRIANGLES, 0, fn * 3); gl.blendEquation(gl.FUNC_ADD); }
+  // the page
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.depthMask(true); gl.clearDepth(1); gl.clear(gl.DEPTH_BUFFER_BIT); gl.disable(gl.BLEND);
+  gl.useProgram(P_ground.p); gl.bindVertexArray(vaoFull); let u = P_ground.u; camUniforms(u);
+  gl.uniform1f(u.u_g, GH); gl.uniform1f(u.u_ring, RING); gl.uniform1f(u.u_itx, 1 / G); gl.uniform1f(u.u_stx, 1 / SHN);
+  gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, sh.t); gl.uniform1i(u.u_sh, 2);
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, paper.t); gl.uniform1i(u.u_paper, 1);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, ga.t); gl.uniform1i(u.u_ink, 0);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  if (fn) { gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.useProgram(P_fill.p); u = P_fill.u; camUniforms(u); gl.uniform2f(u.u_nf, NEAR, FAR); gl.uniform1f(u.u_dpr, dpr); gl.uniform1i(u.u_paper, 1);
+    gl.bindVertexArray(vaoFill); gl.drawArrays(gl.TRIANGLES, 0, fn * 3); }
+  if (ln) { gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFunc(gl.DST_COLOR, gl.ZERO); gl.useProgram(P_line.p); u = P_line.u;
+    gl.uniform2f(u.u_res, W, H); gl.uniform2f(u.u_nf, NEAR, FAR); gl.uniform3fv(u.u_pal, PAL);
+    gl.bindVertexArray(vaoLine); gl.bindBuffer(gl.ARRAY_BUFFER, bufLine); gl.bufferSubData(gl.ARRAY_BUFFER, 0, LV.subarray(0, ln * 6 * LS)); gl.drawArrays(gl.TRIANGLES, 0, ln * 6); gl.depthMask(true); }
+  gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
+  const P = proj([Math.sin(cam.az) * RING * 1.04, 0, Math.cos(cam.az) * RING * 1.04]);
+  cap.style.transform = `translate(calc(${(P[0] / dpr).toFixed(1)}px - 50%), ${(P[1] / dpr + (narrow ? 14 : 22)).toFixed(1)}px)`;
+  if (nowReal - say.t > 7) cap.classList.remove('on');
+}
+
+/* ---------- run ---------- */
+addEventListener('resize', resize); resize();
+cv.addEventListener('webglcontextlost', e => { e.preventDefault(); }); cv.addEventListener('webglcontextrestored', () => location.reload());
+addEventListener('pointermove', e => { mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; });
+const empty = qp('empty') === '1'; if (!empty) startDuel();
+if (qp('el')) cam.el = parseFloat(qp('el')); if (qp('zoom')) cam.foc *= parseFloat(qp('zoom'));
+const ff = parseFloat(qp('t') || '0'), freeze = qp('freeze') === '1', still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function advance(n) { for (let i = 0; i < n; i++) { step(H_STEP); if (nStep % 2 === 0) inkStep(); } }
+if (ff > 0) advance(Math.round(ff * 120)); else if (still) advance(960);
+let ftAvg = 16, slowN = 0;
+if (dev) window.__phi = { stats, evlog, splat, pools, drops, fast: s => advance(Math.round(s * 120)), get perf() { return { ft: +ftAvg.toFixed(2), dpr, W, H, G, lines: ln, tris: fn }; }, get state() { return { simT: +simT.toFixed(2), phase, bout, n: fighters.length, parts: parts.length, dp: dp.length, dc: dc.length, drops: drops.length, duel: duel.map(m => m && ({ id: m.id, state: m.state, legs: m.legs.filter(l => l.alive).length + '/' + m.nL, arms: m.arms.filter(a => a.alive).length, hp: m.hp, pos: m.pos.map(v => +v.toFixed(2)) })) }; } };
+let last = 0, acc = 0;
+function frame(ms) {
+  const t = ms / 1000, real = Math.min(0.05, last ? t - last : 0.016); if (last) ftAvg += ((t - last) * 1000 - ftAvg) * 0.05; last = t; nowReal = t;
+  mxs += (mx - mxs) * 0.05; mys += (my - mys) * 0.05;
+  timeScale += ((nowReal < slowUntil ? slowF : 1) - timeScale) * (1 - Math.exp(-real * 9));
+  if (!freeze && !still) { acc += real * timeScale; let n = 0; while (acc >= H_STEP && n < 12) { acc -= H_STEP; n++; } if (n === 12) acc = 0; advance(n);
+    if (ftAvg > 27 && dprCap > 1) { if (++slowN > 120) { dprCap = Math.max(1, dprCap - 0.5); slowN = 0; ftAvg = 16; resize(); } } else slowN = 0; }
+  render(t);
+  if (!still) requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

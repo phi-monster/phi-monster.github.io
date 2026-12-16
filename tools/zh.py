@@ -1,5 +1,5 @@
 """Build the Chinese pages from the English ones: site/index.html -> site/zh/index.html,
-site/bodybrain/index.html -> site/zh/bodybrain/index.html. Every replacement must match exactly once,
+site/bodydriver/index.html -> site/zh/bodydriver/index.html. Every replacement must match exactly once,
 so a change to an English page that breaks a match stops the build instead of publishing a half-translated page.
 Run from the repository root:  python3 tools/zh.py"""
 import io, os
@@ -39,7 +39,7 @@ build('site/index.html', 'site/zh/index.html', [
     ('<a class="lang mono" href="zh/" lang="zh-Hans" hreflang="zh-Hans">中文</a>', '<a class="lang mono" href="../" lang="en" hreflang="en">EN</a>'),
     ('<h1>We study physical AI<br>through combat<br>and confrontation.</h1>', '<h1>我们从战斗和对抗中<br>研究物理 AI。</h1>'),
     (STORY_EN, STORY_ZH),
-    ('<span class="mono k">Our first product</span><span class="pn">Body Brain<i>→</i></span>', '<span class="mono k">我们的第一个产品</span><span class="pn">本体脑<i>→</i></span>'),
+    ('<span class="mono k">Our first product</span><span class="pn">Body Driver<i>→</i></span>', '<span class="mono k">我们的第一个产品</span><span class="pn">Body Driver<i>→</i></span>'),
     # the referee's captions under the ring
     ("say(`${d.id} blocks`)", "say(`${d.id} 格挡`)"),
     ("say(`${a.id} rams ${d.id}`)", "say(`${a.id} 撞向 ${d.id}`)"),
@@ -55,26 +55,25 @@ build('site/index.html', 'site/zh/index.html', [
 ], f'  h1, .cry .story, .product .pn, .lockup {{ font-family: {SERIF_ZH}; }}\n'
    '  .cry .story { line-height: 1.95; letter-spacing: .04em; }\n  .product .k { letter-spacing: .3em; }\n')
 
-build('site/bodybrain/index.html', 'site/zh/bodybrain/index.html', [
+build('site/bodydriver/index.html', 'site/zh/bodydriver/index.html', [
     ('<html lang="en">', '<html lang="zh-Hans">'),
-    ('<title>Body Brain · Φ the monster</title>', '<title>本体脑 · 戰怪獸研究</title>'),
-    ('<meta name="description" content="Body Brain. One brain for every robot body. Any body. Any model. Any task.">',
-     '<meta name="description" content="本体脑：一个大脑，适配每一台机器人。Any body. Any model. Any task.">'),
-    ('<link rel="canonical" href="https://xn--7xa.monster/bodybrain/">', '<link rel="canonical" href="https://xn--7xa.monster/zh/bodybrain/">'),
-    ('<meta property="og:title" content="Body Brain · Φ the monster">', '<meta property="og:title" content="本体脑 · 戰怪獸研究">'),
-    ('<meta property="og:description" content="Body Brain. One brain for every robot body.">', '<meta property="og:description" content="本体脑：一个大脑，适配每一台机器人。">'),
-    ('<meta property="og:url" content="https://xn--7xa.monster/bodybrain/">', '<meta property="og:url" content="https://xn--7xa.monster/zh/bodybrain/">'),
-    ('<meta property="og:image" content="https://xn--7xa.monster/bodybrain/og.jpg">', '<meta property="og:image" content="https://xn--7xa.monster/zh/bodybrain/og.jpg">'),
+    ('<title>Body Driver · Φ the monster</title>', '<title>Body Driver · 戰怪獸研究</title>'),
+    ('<meta name="description" content="Body Driver. The robot driver for AI models. Any body. Any model. Any task.">',
+     '<meta name="description" content="Body Driver：给大模型用的机器人通用驱动。Any body. Any model. Any task.">'),
+    ('<link rel="canonical" href="https://xn--7xa.monster/bodydriver/">', '<link rel="canonical" href="https://xn--7xa.monster/zh/bodydriver/">'),
+    ('<meta property="og:title" content="Body Driver · Φ the monster">', '<meta property="og:title" content="Body Driver · 戰怪獸研究">'),
+    ('<meta property="og:description" content="Body Driver. The robot driver for AI models.">', '<meta property="og:description" content="Body Driver：给大模型用的机器人通用驱动。">'),
+    ('<meta property="og:url" content="https://xn--7xa.monster/bodydriver/">', '<meta property="og:url" content="https://xn--7xa.monster/zh/bodydriver/">'),
+    ('<meta property="og:image" content="https://xn--7xa.monster/bodydriver/og.jpg">', '<meta property="og:image" content="https://xn--7xa.monster/zh/bodydriver/og.jpg">'),
     ('<span>the monster</span>', '<span>戰怪獸研究</span>'),
-    ('<div class="mono hr"><a href="https://x.com/Y_lyrica">Demos on X ↗</a><a href="../zh/bodybrain/" lang="zh-Hans" hreflang="zh-Hans">中文</a></div>',
-     '<div class="mono hr"><a href="https://x.com/Y_lyrica">X 上的演示 ↗</a><a href="../../bodybrain/" lang="en" hreflang="en">EN</a></div>'),
-    ('<b>Body Brain</b>', '<b>本体脑</b>'),
-    ('<p class="lead">One brain for every robot. The robot measures its own body, then any vision-language model can put it to work. No robot data.</p>',
-     '<p class="lead">一个大脑，适配每一台机器人。机器人先自己量出自己的身体，之后任何视觉语言模型都能指挥它干活。不用任何机器人数据。</p>'),
+    ('<div class="mono hr"><a href="https://x.com/gogogod_">Demos on X ↗</a><a href="../zh/bodydriver/" lang="zh-Hans" hreflang="zh-Hans">中文</a></div>',
+     '<div class="mono hr"><a href="https://x.com/gogogod_">X 上的演示 ↗</a><a href="../../bodydriver/" lang="en" hreflang="en">EN</a></div>'),
+    ('<p class="lead">The robot driver for AI models. A robot measures its own body, then any model can drive it. No robot data.</p>',
+     '<p class="lead">给大模型用的机器人通用驱动。机器人先自己量出自己的身体，之后任何大模型都能开它。不用任何机器人数据。</p>'),
     ('placeholder="Email" autocomplete="email" aria-label="Email"', 'placeholder="邮箱" autocomplete="email" aria-label="邮箱"'),
     ('Notify me at launch <i>→</i>', '发布时通知我 <i>→</i>'),
-    ("const MSG = { ok: \"You're on the list. We'll email you when Body Brain launches.\", err: 'Could not send. Please write to general@φ.monster', bad: \"That email address doesn't look right.\", count: n => n.toLocaleString('en-US') + ' on the list' };",
-     "const MSG = { ok: '已登记。本体脑发布时，我们会发邮件给你。', err: '没有发出去，请写信到 general@φ.monster', bad: '这个邮箱地址好像不对。', count: n => n.toLocaleString('zh-CN') + ' 人已登记' };"),
+    ("const MSG = { ok: \"You're on the list. We'll email you when Body Driver launches.\", err: 'Could not send. Please write to general@φ.monster', bad: \"That email address doesn't look right.\", count: n => n.toLocaleString('en-US') + ' on the list' };",
+     "const MSG = { ok: '已登记。Body Driver 发布时，我们会发邮件给你。', err: '没有发出去，请写信到 general@φ.monster', bad: '这个邮箱地址好像不对。', count: n => n.toLocaleString('zh-CN') + ' 人已登记' };"),
     ('aria-label="Robot bodies"', 'aria-label="机器人身体"'),
     ("{ name: 'Humanoid',", "{ name: '人形',"),
     ("{ name: 'Quadruped',", "{ name: '四足',"),

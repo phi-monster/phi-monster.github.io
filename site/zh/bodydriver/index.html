@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Body Driver · 戰怪獸研究</title>
-<meta name="description" content="Body Driver：给大模型用的机器人通用驱动。Any body. Any model. Any task.">
+<meta name="description" content="Body Driver，给大模型用的自标定机器人驱动。机器人的第一支舞，是跳给自己看的。">
 <link rel="canonical" href="https://xn--7xa.monster/zh/bodydriver/">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:title" content="Body Driver · 戰怪獸研究">
-<meta property="og:description" content="Body Driver：给大模型用的机器人通用驱动。">
+<meta property="og:description" content="Body Driver，给大模型用的自标定机器人驱动。机器人的第一支舞，是跳给自己看的。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://xn--7xa.monster/zh/bodydriver/">
 <meta property="og:image" content="https://xn--7xa.monster/zh/bodydriver/og.jpg">
@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#131C36">
 <style>
   :root {
-    --ground: #131C36; --fg: #F0EADC; --dim: #8B97B3; --shu: #E2522F; --kame: #A9CAD1; --hanada: #4A7FA8;
+    --ground: #131C36; --fg: #F0EADC; --dim: #A5B1C9; --shu: #E2522F; --kame: #A9CAD1; --hanada: #4A7FA8;
     --serif: "Hiragino Mincho ProN", "Yu Mincho", YuMincho, "Noto Serif JP", "Songti SC", Didot, Georgia, serif;
     --sans: system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
     --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
@@ -61,20 +61,17 @@
   .hr { display: flex; align-items: center; gap: clamp(18px, 2.4vw, 32px); }
 
   main { display: grid; align-content: center; padding: 0 var(--edge); }
-  .pitch { max-width: min(46vw, 640px); }
-  .kicker { display: flex; align-items: center; gap: 12px; margin: 0 0 clamp(18px, 2.6vh, 30px); }
-  .kicker b { font-weight: 500; color: var(--fg); }
+  .pitch { max-width: min(41vw, 640px); }
+  .kicker { display: flex; align-items: center; gap: 11px; min-height: 1.6em; margin: 0 0 clamp(12px, 1.9vh, 22px); }
+  .kicker:has(#status:empty) { visibility: hidden; }
   .gem { width: 8px; height: 8px; background: var(--shu); border-radius: 1px; }
-  #status { color: var(--dim); }
-  #status::before { content: "— "; }
-  #status:empty { display: none; }
 
-  h1 { margin: 0; font-family: var(--serif); font-weight: 300; font-size: clamp(42px, min(6.1vw, 11.2vh), 104px); line-height: 1.1; letter-spacing: .004em; }
-  h1 span { display: block; transition: opacity .7s ease; }
-  .live h1 span { opacity: .26; }
-  .live h1 span.on { opacity: 1; }
-
-  .lead { margin: clamp(22px, 3.4vh, 38px) 0 0; max-width: 30em; font-size: clamp(16px, 1.25vw, 18.5px); line-height: 1.62; color: rgba(240, 234, 220, .86); }
+  h1 { margin: 0; font: 300 clamp(46px, min(6.15vw, 11.5vh), 108px)/1.14 var(--serif); letter-spacing: -.02em; }
+  .definition { margin: 16px 0 0; color: var(--kame); font: 400 clamp(20px, 1.82vw, 29px)/1.38 var(--serif); text-wrap: balance; }
+  .lead { margin: clamp(16px, 2.6vh, 28px) 0 0; max-width: 29em; font-size: clamp(16px, 1.2vw, 18.5px); line-height: 1.62; color: rgba(240, 234, 220, .86); text-wrap: pretty; }
+  .dance { margin: 14px 0 0; font: italic 400 clamp(21px, 1.82vw, 29px)/1.3 Georgia, "Times New Roman", serif; }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--kame); outline-offset: 4px; }
+  .hr a:first-child { color: var(--fg); }
   form { margin: clamp(20px, 3vh, 34px) 0 0; max-width: 28em; }
   form .row { display: flex; border-bottom: 1px solid rgba(240, 234, 220, .45); transition: border-color .2s; }
   form .row:focus-within, form.bad .row { border-color: var(--shu); }
@@ -100,26 +97,47 @@
   @media (max-width: 820px) {
     body { grid-template-rows: auto auto 1fr auto; }
     header { order: 1; } .stage { order: 2; } main { order: 3; } footer { order: 4; }
-    .stage { position: relative; inset: auto; height: 44vh; height: 44svh;
+    .stage { position: relative; inset: auto; height: 38vh; height: 38svh; max-height: 94vw;
       -webkit-mask-image: linear-gradient(#000 80%, transparent); mask-image: linear-gradient(#000 80%, transparent); }
     main { align-content: start; padding-top: 6px; }
-    .pitch { max-width: none; }
+    .pitch { max-width: 38rem; }
+    .kicker { font-size: 9.5px; margin-bottom: 9px; }
+    h1 { font-size: clamp(43px, 13vw, 69px); }
+    .definition { margin-top: 10px; font-size: clamp(18px, 4.9vw, 23px); }
+    .lead { margin-top: 14px; line-height: 1.5; font-size: 15px; }
+    .dance { margin-top: 10px; }
+    form { margin-top: 14px; }
     footer { grid-template-columns: 1fr; gap: 12px; justify-items: start; }
     footer > :last-child { justify-self: start; }
     .bodies { order: -1; flex-wrap: wrap; row-gap: 2px; column-gap: 16px; }
   }
+  @media (min-width: 821px) and (max-width: 1170px) {
+    footer { grid-template-columns: 1fr 1fr; row-gap: 8px; }
+    .bodies { grid-column: 1 / -1; grid-row: 1; justify-self: center; }
+  }
   .still * { transition: none !important; }
-  .og form, .og footer, .og header .mono, .og .count { visibility: hidden; } .og h1 span { opacity: 1 !important; }
+  @media (max-width: 360px) {
+    .lockup { font-size: 15px; }
+    .bodies button { font-size: 9px; letter-spacing: .1em; }
+    .stage { height: 33svh; }
+  }
+  .og footer, .og header .mono { visibility: hidden; }
+  .og form, .og .count, .og .kicker { display: none; }
+  @media (max-width: 540px) {
+    .bodies { display: grid; grid-template-columns: repeat(4, max-content); justify-content: space-between; width: 100%; column-gap: 0; }
+    .bodies button { justify-self: start; min-height: 30px; }
+  }
   @media (max-width: 480px) {
     form { display: flex; flex-direction: column; }
     form .row { display: contents; }
     form .row input { order: 1; flex: none; width: 100%; border-bottom: 1px solid rgba(240, 234, 220, .45); }
     form .row input:focus { border-color: var(--shu); }
     form .row button { order: 2; padding: 16px 0 0; text-align: left; }
-    .kicker { flex-wrap: wrap; row-gap: 2px; }
+    .hr { gap: 15px; font-size: 10px; letter-spacing: .12em; }
   }
-  .lockup span { font-family: "Songti SC", "Noto Serif SC", "Source Han Serif SC", serif; }
+  .lockup span, .definition, .dance { font-family: "Songti SC", "Noto Serif SC", "Source Han Serif SC", serif; }
   .lead { letter-spacing: .02em; }
+  .dance { font-style: normal; font-size: clamp(16px, 1.4vw, 24px); }
 </style>
 <noscript><style>form, .bodies { display: none; }</style></noscript>
 </head>
@@ -136,9 +154,11 @@
 
 <main>
   <section class="pitch">
-    <p class="kicker mono"><span class="gem"></span><b>Body Driver</b><span id="status"></span></p>
-    <h1><span class="on">Any body.</span><span>Any model.</span><span>Any task.</span></h1>
-    <p class="lead">给大模型用的机器人通用驱动。机器人先自己量出自己的身体，之后任何大模型都能开它。不用任何机器人数据。</p>
+    <p class="kicker mono" aria-hidden="true"><span class="gem"></span><span id="status"></span></p>
+    <h1>Body Driver</h1>
+    <p class="definition">给大模型用的自标定机器人驱动。</p>
+    <p class="lead">机器人通过运动认识自己的身体。Body Driver 把它量出来的身体变成大模型可以直接操控的接口，无需为这台机器人重新训练模型。</p>
+    <p class="dance">机器人的第一支舞，是跳给自己看的。</p>
     <form id="access" novalidate>
       <div class="row">
         <input type="email" name="email" placeholder="邮箱" autocomplete="email" aria-label="邮箱" required>
@@ -225,7 +245,7 @@ function prismFaces(n) { let F = PRISM.get(n); if (!F) { F = [[...Array(n).keys(
 function rig() {
   const P = [], B = [], J = [], R = [], S = [], LB = {};
   const m = {
-    P, B, J, R, S, LB,
+    P, B, J, R, S, LB, shade: 0,
     p(v) { P.push(v); return P.length - 1; },
     b(i, j, k, ty) { B.push([i, j, k, ty || 0]); if (LB[k] === undefined) LB[k] = B.length - 1; },
     mark(k) { LB[k] = B.length - 1; },
@@ -239,12 +259,12 @@ function rig() {
     prism(pts, k, off) {                 // the face at +off is the one its net opens from
       const a = m.poly(pts.map(v => add(v, off)), k, true, 2), b = m.poly(pts.map(v => sub(v, off)), k, true, 2);
       a.forEach((i, n) => m.b(i, b[n], k, 2));
-      S.push({ V: [...a, ...b].map(i => P[i]), F: prismFaces(pts.length), k });
+      S.push({ V: [...a, ...b].map(i => P[i]), F: prismFaces(pts.length), k, shade: m.shade });
     },
     octa(c, rx, ry, rz, k) {
       const t = m.p(add(c, [0, ry, 0])), u = m.p(sub(c, [0, ry, 0])), e = [[rx, 0, 0], [0, 0, rz], [-rx, 0, 0], [0, 0, -rz]].map(o => m.p(add(c, o)));
       e.forEach((i, n) => { m.b(t, i, k, 2); m.b(u, i, k, 2); m.b(i, e[(n + 1) % 4], k, 2); });
-      S.push({ V: [t, u, ...e].map(i => P[i]), F: OCTA, k });
+      S.push({ V: [t, u, ...e].map(i => P[i]), F: OCTA, k, shade: m.shade });
     },
     limb(S_, T, l1, l2, pole, k1, k2) {
       if (k2 === undefined) k2 = k1;
@@ -336,21 +356,77 @@ function drone(e) {
   return m;
 }
 
+// Two independent arms on one base. The calibration sweep moves each link before
+// the sockets light up. The two colourways follow the black and white arms on the desk.
 function dualArm(e) {
-  const m = rig(), t = e.t;
-  m.poly(diamond([0, 0, 0], 0.3), 0, true); m.prism(diamond([0, 0.475, 0], 0.07), 0, [0, -0.475, 0]);
-  m.prism([[-0.2, 0.95, 0], [0.2, 0.95, 0], [0.2, 1.33, 0], [-0.2, 1.33, 0]], 0, [0, 0, 0.09]);
-  const pan = e.ex[1] * sin(t * 9) * 0.07 + e.task * clamp(e.target[0] * 0.2, -0.05, 0.05);
-  m.poly([[0, 1.33, 0], [0, 1.45, 0]], 1, false);
-  m.prism([[-0.12 + pan, 1.45, 0.03], [0.12 + pan, 1.45, 0.03], [0.12 + pan, 1.56, 0.03], [-0.12 + pan, 1.56, 0.03]], 1, [0, 0, 0.05]);
-  [[1, 2], [-1, 3]].forEach(([sd, k]) => {
-    let T = [sd * 0.27, 0.86, 0.36];
-    T = add(T, mul([sd * 0.1 * cos(t * 8), 0.22 + 0.1 * sin(t * 8), 0.08], e.ex[k]));
-    T = mix(T, add(e.target, [sd * 0.07, 0, 0]), e.task);
-    const [E, H] = m.limb([sd * 0.2, 1.28, 0.02], T, 0.36, 0.34, [sd, -0.2, -0.6], k);
-    m.fork(E, H, k, 0.08);
-  });
-  m.core = [0, 1.14, 0];
+  const m = rig(), z = d => [0, 0, d];
+  const base = [[-.52,.09,-.06],[-.38,.09,-.25],[.38,.09,-.25],[.52,.09,-.06],[.45,.09,.19],[0,.09,.33],[-.45,.09,.19]];
+  m.prism(base, 0, [0,.036,0]);
+  m.prism(base.map(([x,,d]) => [x * .91,.039,d * .94]), 0, [0,.024,0]);
+  m.core = [0,.10,.33];
+  m.sockets = [];
+  for (const side of [-1, 1]) {
+    const left = side < 0, k = left ? 1 : 2;
+    m.shade = left ? 1 : 0;
+    const joint = (c, r, group) => {
+      m.prism(disc(c, r, 8), group, z(.047));
+      m.prism(disc(add(c, z(.052)), r * .60, 8), group, z(.009));
+      m.j(m.p(add(c, z(.065))), group);
+    };
+    const link = (a, b, w, u, group) => {
+      const n = norm(cross(sub(b, a), z(1)));
+      m.prism([add(a, mul(n,w)), add(b, mul(n,u)), sub(b, mul(n,u)), sub(a, mul(n,w))], group, z(w * .55));
+      m.poly([a, b], group, false, 1); m.mark(group);
+    };
+    const mount = [.34 * side,.139,0], root = add(mount, [0,.125,0]);
+    m.prism(diamond(mount, .15), 0, [0,.03,0]);
+    m.prism([add(mount,[-.094,0,0]), add(mount,[.094,0,0]), add(root,[.06,.012,0]), add(root,[-.06,.012,0])], k, z(.047));
+
+    // The two wrists take turns looking up, then follow the pointer on their own side.
+    const t = e.t + (left ? 0 : PI), turn = e.task * (.5 + .5 * sin(t * 2.5));
+    const sweep = e.ex[k] + e.ex[k + 2];
+    const reach = [.34 * side + e.task * e.target[0] * .38 + side * (.16 * sweep + .06 * turn),
+      1.12 - .19 * sweep - .14 * turn + e.task * (e.target[1] - .94) * .32, .052 + e.ex[k] * .12];
+    const [elbow, wrist] = ik(root, reach, .58, .57, [side,0,0]);
+    link(root, elbow, .060, .043, k); link(elbow, wrist, .049, .041, k + 2);
+    joint(root, .078, k); joint(elbow, .066, k + 2); joint(wrist, .05, k + 4);
+    m.sockets.push({ name: left ? 'CLAUDE' : 'GPT', side, at: add(elbow,z(.067)) });
+
+    const angle = (left ? -.20 : -.8) + .76 * turn + .42 * e.ex[k + 2] + e.task * .16 * sin(t * 5);
+    const u = [-side * cos(angle),sin(angle),0], n = [-sin(angle),-side * cos(angle),0];
+    const p = (length, offset) => add(wrist, add(mul(u,length), mul(n,offset)));
+    m.prism([p(.025,-.042), p(.025,.042), p(.105,.065), p(.125,0), p(.105,-.065)], k + 4, z(.044));
+    const gap = (left ? .071 : .105) + .048 * e.ex[k + 4] + .041 * turn * sin(t * 8);
+    for (const s of [-1,1]) {
+      m.prism([p(.098,s*.059), p(.176,s*gap), p(.272,s*gap*.92), p(.254,s*(gap-.02)), p(.181,s*(gap-.022)), p(.09,s*.032)], k + 4, z(.014));
+      m.j(m.p(add(p(.116,s*.052),z(.019))), k + 4);
+    }
+  }
+  return m;
+}
+
+function duck(e) {
+  const m = rig(), t = e.t, step = sin(t * 5) * e.task;
+  const hip = [0, .33 + .018 * step * step, .052 * step];
+  m.prism([[-.33,.46,0],[-.18,.28,0],[.12,.27,0],[.24,.41,0],[0,.49,0],[-.2,.45,0]], 0, [0,0,.12]);
+  m.core = [0,.39,.12];
+  for (const sd of [-1,1]) {
+    const k = sd < 0 ? 1 : 2, lift = Math.max(0, sd * step);
+    const foot = [.075 * sd * e.task * cos(t * 5), .055 + .09 * lift + .10 * e.ex[k], sd * .095];
+    m.limb(add(hip,[0,0,sd * .082]), foot, .17, .155, [-1,0,0], k);
+    m.prism([[-.06,0,0],[0,0,-.035],[.14,0,-.063],[.14,0,.063],[0,0,.035]].map(v => add(v,foot)), k, [0,.025,0]);
+    const flap = .15 * e.ex[3] + .05 * step;
+    m.prism([[-.22,.42+flap,sd*.18],[-.09,.33,sd*.16],[.10,.39,sd*.14],[.05,.45,sd*.14]], 3, [0,0,.025]);
+  }
+  const neck = [.125,.415,0], pitch = .30 * e.ex[4] + .1 * e.task * sin(t * 3);
+  const head = add(neck,[.17 * sin(pitch),.17 * cos(pitch),0]);
+  m.poly([neck,head], 4, false, 1);
+  const look = .46 * e.ex[5] + e.task * clamp(e.target[2] * 2, -.56, .56);
+  const face = (x,y,d) => add(head,[x * cos(look) - d * sin(look),y,x * sin(look) + d * cos(look)]);
+  m.prism([face(-.13,-.075,0),face(.08,-.095,0),face(.13,.045,0),face(.04,.12,0),face(-.095,.1,0)], 4, sub(face(0,0,.097),head));
+  m.prism([face(.085,-.047,0),face(.252,-.033 - .06 * e.ex[5],0),face(.11,.006,0)], 5, sub(face(0,0,.07),head));
+  m.shade = 1;
+  for (const sd of [-1,1]) m.octa(face(.045,.04,sd * .099),.029,.029,.012,5);
   return m;
 }
 
@@ -418,10 +494,11 @@ function newYours(b) {
 }
 
 const BODIES = [
+  { name: '双臂',  build: dualArm,   groups: 7, cy: 0.65, dist: 2.32, size: 0.80, reach: [0, 0.94, 0.1],     rmax: 0.30 },
+  { name: '小鸭子',      build: duck,      groups: 6, cy: 0.36, dist: 1.21, size: 0.40, reach: [0.33, 0.59, 0],    rmax: 0.20 },
   { name: '人形',  build: humanoid,  groups: 6, cy: 0.90, dist: 2.42, size: 0.90, reach: [0.28, 1.15, 0.32], rmax: 0.42 },
   { name: '四足', build: quadruped, groups: 6, cy: 0.33, dist: 1.95, size: 0.50, reach: [0.6, 0.6, 0],      rmax: 0.22, cx: 0.06 },
   { name: '无人机',     build: drone,     groups: 6, cy: 0.74, dist: 1.85, size: 0.50, reach: [0, 1.0, 0],        rmax: 0.42, ph: 0.42 },
-  { name: '双臂',  build: dualArm,   groups: 4, cy: 0.78, dist: 2.40, size: 0.80, reach: [0, 0.95, 0.42],    rmax: 0.30 },
   { name: '机械臂',       build: arm,       groups: 4, cy: 0.48, dist: 2.00, size: 0.60, reach: [0.42, 0.6, 0.25],  rmax: 0.42, cx: 0.16 },
   { name: 'DIY',       build: diy,       groups: 4, cy: 0.2, dist: 1.25, size: 0.30, reach: [0.36, 0.3, 0.05],  rmax: 0.16, cx: 0.05 },
   { name: '你的',     build: yours,     groups: 6, cy: 0.42, dist: 1.95, size: 0.60, reach: [0, 0.95, 0.3],     rmax: 0.30, enter: newYours },
@@ -510,10 +587,10 @@ function resize() {
   const w = Math.max(1, Math.round(W * dpr)), h = Math.max(1, Math.round(H * dpr));
   if (cv.width !== w || cv.height !== h) { cv.width = ov.width = w; cv.height = ov.height = h; }
   ox = W * (mobile ? 0.5 : 0.69); oy = H * (mobile ? 0.6 : 0.57); f = H * (mobile ? 0.84 : 0.9);
-  if (!mobile) f = Math.min(f, W * 0.56);
+  f = Math.min(f, W * (mobile ? .96 : .56));
 }
 const cam = { cx: 0, cy: 0, dist: 1, ph: 0.17 }; let camFrom = { cx: 0, cy: 0.9, dist: 2.6, ph: 0.17 };
-let C, Fw, Rt, Up, yaw = 0.35;
+let C, Fw, Rt, Up, yaw = 0.16;
 function setCam() {
   const ph = cam.ph, L = [cam.cx, cam.cy, 0];
   C = add(L, [cam.dist * sin(yaw) * cos(ph), cam.dist * sin(ph), cam.dist * cos(yaw) * cos(ph)]);
@@ -527,24 +604,29 @@ function unproject(sx, sy, Q) {
 
 const D = { morph: 1.2, model: 1.9, task: 5.2 };
 const calibLen = b => 0.25 + b.groups * 0.34 + 0.8;
-let cur = clamp(parseInt(q.get('b') || '0', 10) || 0, 0, BODIES.length - 1), phase = 'morph', tp = 0, T = 0, last = 0;
+// The first frame already has a stitched silhouette. Later bodies unfold from the previous one.
+let cur = clamp(parseInt(q.get('b') || '0', 10) || 0, 0, BODIES.length - 1), phase = 'morph', tp = D.morph * .85, T = 0, last = 0;
 let snap = [], snapCore = [0, 0.9, 0], tg = null, mouse = null, lastMove = -1e9, lastFrame = null;
 const hold = q.get('hold'), frozen = q.has('freeze'); let ffwd = false, shapes = [], snapS = [];
 
-const h1 = [...document.querySelectorAll('h1 span')], statusEl = document.getElementById('status');
+const statusEl = document.getElementById('status');
 BODIES.forEach((b, i) => { const el = document.createElement('button'); el.type = 'button'; el.textContent = b.name; el.onclick = () => go(i); nav.appendChild(el); });
 const navBtns = [...nav.children];
 let uiKey = '';
-function ui(line, text) {
-  const key = line + '|' + text + '|' + cur; if (key === uiKey) return; uiKey = key;
-  h1.forEach((s, i) => s.classList.toggle('on', i === line)); statusEl.textContent = text;
-  navBtns.forEach((b, i) => b.classList.toggle('on', i === cur));
+function ui(text) {
+  const key = text + '|' + cur; if (key === uiKey) return; uiKey = key;
+  statusEl.textContent = text;
+  navBtns.forEach((b, i) => {
+    b.classList.toggle('on', i === cur);
+    b.setAttribute('aria-pressed', String(i === cur));
+  });
 }
 function go(i) {
   if (lastFrame) { snap = lastFrame.B.map(b => [lastFrame.P[b[0]], lastFrame.P[b[1]]]); snapCore = lastFrame.core; }
   snapS = shapes; shapes = [];
   camFrom = { cx: cam.cx, cy: cam.cy, dist: cam.dist, ph: cam.ph }; cur = i; phase = 'morph'; tp = 0; tg = null;
   const b = BODIES[cur]; b.st = {}; if (b.enter) b.enter(b);
+  if (reduce) { phase = 'model'; tp = 5; frame(0); }
 }
 addEventListener('pointermove', e => { const r = stage.getBoundingClientRect(); mouse = [e.clientX - r.left, e.clientY - r.top]; lastMove = T; }, { passive: true });
 
@@ -578,14 +660,14 @@ function topo(F) {                       // edges of a closed body, each with th
   TOPO.set(F, e); return e;
 }
 const facing = [];
-function solid(V, F, al, lw) {           // faces dyed by the light; the outline and the folds are left dark
+function solid(V, F, al, lw, shade) {           // faces dyed by the light; the outline and the folds are left dark
   let cx = 0, cy = 0, cz = 0; for (const v of V) { cx += v[0]; cy += v[1]; cz += v[2]; } cx /= V.length; cy /= V.length; cz /= V.length;
   for (let fi = 0; fi < F.length; fi++) {
     const fc = F[fi], a = V[fc[0]], b = V[fc[1]], c = V[fc[2]]; let n = cross(sub(b, a), sub(c, a));
     let x = 0, y = 0, z = 0; for (const i of fc) { x += V[i][0]; y += V[i][1]; z += V[i][2]; } x /= fc.length; y /= fc.length; z /= fc.length;
     if (n[0] * (x - cx) + n[1] * (y - cy) + n[2] * (z - cz) < 0) n = [-n[0], -n[1], -n[2]];
     facing[fi] = n[0] * (C[0] - x) + n[1] * (C[1] - y) + n[2] * (C[2] - z) > 0;
-    const d = dot(norm(n), LIGHT), t = TONES[d > 0.4 ? 0 : d > -0.04 ? 1 : 2];
+    const d = dot(norm(n), LIGHT), t = TONES[shade + (d > 0.4 ? 0 : d > -0.04 ? 1 : 2)];
     for (let k = 1; k + 1 < fc.length; k++) tri(a, V[fc[k]], V[fc[k + 1]], t, al);
   }
   for (const e of topo(F)) { const f1 = facing[e[2]], f2 = e[3] >= 0 ? facing[e[3]] : !f1; if (f1 || f2) seg3(V[e[0]], V[e[1]], lw * (f1 !== f2 ? 1.25 : 0.7), al, 2); }
@@ -629,7 +711,7 @@ function folded(V, F, s, al, lw) {       // s = 0 lies flat as cut, s = 1 is clo
     for (let k = 0; k < pts.length; k++) seg3(pts[k], pts[(k + 1) % pts.length], lw * 0.62, al, 2);
   }
 }
-function fold(V, F, kk, lw) { if (kk >= 1) { shapes.push([V, F]); solid(V, F, 1, lw); } else folded(V, F, sm((kk - 0.1) / 0.9), sm(kk / 0.28), lw); }
+function fold(V, F, kk, lw, shade = 0) { if (kk >= 1) { shapes.push([V, F]); solid(V, F, 1, lw, shade); } else folded(V, F, sm((kk - 0.1) / 0.9), sm(kk / 0.28), lw); }
 function circle3(c, r, u, v, col, alpha, lw, per) {
   let prev = add(c, mul(u, r)), s = 0; const n = 72, step = 2 * PI * r / n;
   for (let i = 1; i <= n; i++) { const a = i / n * 2 * PI, p = add(c, add(mul(u, cos(a) * r), mul(v, sin(a) * r))); seg3(prev, p, lw, alpha, col, per, false, s); s += step; prev = p; }
@@ -644,10 +726,41 @@ function gem(p, r, color, alpha, hollow) {
   if (hollow) { g.strokeStyle = `rgba(${color},${alpha})`; g.lineWidth = 1; g.setLineDash([]); g.stroke(); }
   else { g.fillStyle = `rgba(${color},${alpha})`; g.fill(); }
 }
-function label(text, x, y, alpha, color, align) {
-  g.font = `500 ${mobile ? 9 : 10}px ui-monospace, "SF Mono", Menlo, Consolas, monospace`;
+function label(text, x, y, alpha, color, align, px = mobile ? 9 : 10) {
+  g.font = `500 ${px}px ui-monospace, "SF Mono", Menlo, Consolas, monospace`;
   g.textAlign = align || 'left'; g.textBaseline = 'middle'; g.fillStyle = `rgba(${color || FG},${alpha})`; g.fillText(text, x, y);
 }
+// A command travels down the thread in vermilion. The observed motion returns in blue.
+function socket(name, side, at, hot, pc) {
+  const cs = mobile ? 9 : 12, target = pr(at);
+  const chip = [ox + side * Math.min(W * (mobile ? .35 : .213), H * .36),
+    Math.max(side ? 38 : 16, H * (side ? (mobile ? .17 : .21) : (mobile ? .095 : .14)))];
+  const start = [chip[0], chip[1] + cs + 4];
+  const bend = [chip[0], target[1] - Math.min(Math.abs(target[0] - chip[0]), (target[1] - start[1]) * .65)];
+  const wire = .14 + .38 * hot;
+  seg(start, bend, FG, wire, 1, [3, 4]);
+  seg(bend, target, FG, wire, 1, [3, 4]);
+  g.setLineDash([]); g.strokeStyle = `rgba(${FG},${.3 + .6 * hot})`; g.lineWidth = 1;
+  g.strokeRect(chip[0] - cs, chip[1] - cs, cs * 2, cs * 2);
+  for (let i = -1; i <= 1; i++) {
+    const o = i * cs * .55, a = .3 + .5 * hot;
+    seg([chip[0] + o, chip[1] - cs], [chip[0] + o, chip[1] - cs - 4], FG, a, 1);
+    seg([chip[0] - cs, chip[1] + o], [chip[0] - cs - 4, chip[1] + o], FG, a, 1);
+    seg([chip[0] + cs, chip[1] + o], [chip[0] + cs + 4, chip[1] + o], FG, a, 1);
+  }
+  gem(chip, cs * .34, hot > .5 ? EM : FG, .35 + .65 * hot);
+  if (side) {
+    label(name, chip[0], chip[1] - cs - 17, .4 + .6 * hot, FG, 'center', mobile ? 11 : 13);
+    if (hot > .5) gem(target, mobile ? 3.6 : 4.5, EM, 1);
+  } else label(name, chip[0] + cs + 14, chip[1], .35 + .55 * hot);
+  if (pc >= 0 && (pc < .45 || (pc > .9 && pc < 1.5))) {
+    const back = pc > .9, u = sm(back ? (1.5 - pc) / .6 : pc / .45);
+    const split = clamp((bend[1] - start[1]) / (target[1] - start[1]), .05, .98);
+    const [a, b, f] = u < split ? [start, bend, u / split] : [bend, target, (u - split) / (1 - split)];
+    gem([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f], 3.6, back ? '169,202,209' : EM, 1);
+  }
+}
+
 function paint() {
   const res = [cv.width, cv.height];
   const camU = u => { gl.uniform2f(u.u_res, res[0], res[1]); gl.uniform2f(u.u_pp, ox * dpr, oy * dpr); gl.uniform3fv(u.u_C, C); gl.uniform3fv(u.u_r, Rt); gl.uniform3fv(u.u_u, Up); gl.uniform3fv(u.u_f, Fw); gl.uniform1f(u.u_foc, f * dpr); };
@@ -685,7 +798,8 @@ function frame(now) {
   const mu = phase === 'morph' ? sm(tp / D.morph) : 1;
   cam.ph = camFrom.ph + ((body.ph || 0.17) - camFrom.ph) * mu; cam.cx = camFrom.cx + ((body.cx || 0) - camFrom.cx) * mu; cam.cy = camFrom.cy + (body.cy - camFrom.cy) * mu; cam.dist = camFrom.dist + (body.dist - camFrom.dist) * mu;
   const par = mouse && !mobile ? (mouse[0] / W - 0.5) * 0.3 : 0;
-  yaw += ((0.42 + 0.5 * sin(T * 0.21) + par) - yaw) * Math.min(1, dt * 3);
+  const orbit = body.build === dualArm ? .16 + .15 * sin(T * .52) : .42 + .5 * sin(T * .21);
+  yaw += (orbit + par - yaw) * Math.min(1, dt * 3);
   setCam();
 
   // target: the cursor if it moved lately, otherwise a slow wandering point
@@ -710,22 +824,11 @@ function frame(now) {
   seg3([-sz * 2.1, 0, 0], [sz * 2.1, 0, 0], 1.2, 0.1 * fa, 0, stitch); seg3([0, 0, -sz * 2.1], [0, 0, sz * 2.1], 1.2, 0.1 * fa, 0, stitch);
   if (F.drop) { const fl = [F.core[0], 0, F.core[2]]; seg3(F.core, fl, 1.2, 0.3 * fa, 0, stitch); gem(pr(fl), 3, FG, 0.45 * fa); }
 
-  // the model socket above the body, wired to the brain
-  const chip = [ox, H * (mobile ? 0.09 : 0.135)], cs = mobile ? 9 : 11;
-  let pc = -1;                                   // seconds since the last signal left the model
-  if (phase === 'model') pc = tp - 0.15; else if (phase === 'task') pc = (tp - 0.1) % 1.7;
-  const hot = phase === 'model' ? 1 : phase === 'task' ? 0.75 : 0.3;
-  seg([chip[0], chip[1] + cs], core, FG, 0.12 + 0.14 * hot, 1, [3, 5]);
-  g.setLineDash([]); g.strokeStyle = `rgba(${FG},${0.3 + 0.6 * hot})`; g.lineWidth = 1; g.strokeRect(chip[0] - cs, chip[1] - cs, cs * 2, cs * 2);
-  for (let i = -1; i <= 1; i++) {
-    const o = i * cs * 0.55, a = 0.3 + 0.5 * hot;
-    seg([chip[0] + o, chip[1] - cs], [chip[0] + o, chip[1] - cs - 4], FG, a, 1);
-    seg([chip[0] - cs, chip[1] + o], [chip[0] - cs - 4, chip[1] + o], FG, a, 1);
-    seg([chip[0] + cs, chip[1] + o], [chip[0] + cs + 4, chip[1] + o], FG, a, 1);
-  }
-  gem(chip, cs * 0.34, hot > 0.5 ? EM : FG, 0.35 + 0.65 * hot);
-  label('任意模型', chip[0] + cs + 14, chip[1], 0.35 + 0.5 * hot);
-  if (pc >= 0 && pc < 0.45) { const u = sm(pc / 0.45); gem([chip[0] + (core[0] - chip[0]) * u, chip[1] + cs + (core[1] - chip[1] - cs) * u], 3.4, EM, 1); }
+  const hot = phase === 'model' ? 1 : phase === 'task' ? .85 : .15;
+  const pc = phase === 'model' ? tp - .15 : phase === 'task' ? (tp - .1) % 1.7 : -1;
+  if (F.sockets) {
+    for (const link of F.sockets) socket(link.name, link.side, link.at, hot, pc);
+  } else socket('任意模型', 0, F.core, hot, pc);
 
   if (phase === 'morph') {                       // the old body opens flat; its thread is unpicked and re-sewn into the next
     const uo = tp / 0.6; if (uo < 1) for (const sh of snapS) folded(sh[0], sh[1], 1 - sm(uo * 1.15), 1 - uo * uo, lw);
@@ -735,17 +838,16 @@ function frame(now) {
       const u = sm(clamp(mu * 1.5 - 0.5 * (k / N), 0, 1));
       seg3(mix(from[0], to[0], u), mix(from[1], to[1], u), lw, 0.8 - 0.3 * mu, 0, mu > 0.5 ? stitch : 0);
     }
-    ui(0, '未知的身体');
+    ui('未知的身体');
   } else {
-    let known = 0; shapes = [];
-    for (const s of F.S) { const kk = kn[s.k]; if (kk > 0) fold(s.V, s.F, kk, lw); }
+    shapes = [];
+    for (const s of F.S) { const kk = kn[s.k]; if (kk > 0) fold(s.V, s.F, kk, lw, s.shade); }
     for (let k = 0; k < nB; k++) {
       const [i, j, grp, ty] = F.B[k], A = F.P[i], Bp = F.P[j], kk = kn[grp], e = ex[grp];
-      if (kk >= 1) known++;
       if (kk < 1) seg3(A, Bp, lw, 0.62 * (1 - kk), 0, stitch);
       if (kk > 0) { if (ty & 1) fold(spindleV(A, Bp, ty === 3 ? 0.07 : 0.13), BIP, kk, lw); else if (!ty) seg3(A, Bp, lw, 0.95 * kk, 0); }
       if (e > 0) seg3(A, Bp, lw * 1.5, e, 1, 0, true);
-      if (pc > 0.4) {                             // the signal running outward from the brain
+      if (!F.sockets && pc > 0.4) {                             // the signal running outward from the brain
         let d0 = len(sub(A, F.core)), d1 = len(sub(Bp, F.core)), p0 = A, p1 = Bp;
         if (d0 > d1) { [d0, d1] = [d1, d0]; p0 = Bp; p1 = A; }
         const front = (pc - 0.4) * sz * 2.6, w = sz * 0.3, span = Math.max(d1 - d0, 1e-3);
@@ -758,7 +860,7 @@ function frame(now) {
       else gem(p, mobile ? 2.2 : 2.8, FG, 0.4); });
 
     // measured lengths, one per group
-    const placed = [], order = [...Array(G).keys()].sort((x, y) => ex[y] - ex[x]);
+    const placed = [], order = (F.sockets && phase !== 'calib' ? [] : [...Array(G).keys()]).sort((x, y) => ex[y] - ex[x]);
     for (const k of order) {
       const bi = F.LB[k]; if (bi === undefined) continue;
       const e = ex[k], al = e > 0 ? 1 : kn[k] * (phase === 'calib' ? 0.7 : 0.4); if (al <= 0) continue;
@@ -773,18 +875,19 @@ function frame(now) {
       seg([mx + nx * (off - 6), my + ny * (off - 6)], [mx + nx * (off + 3), my + ny * (off + 3)], e > 0 ? EM : FG, al * 0.8, 1);
       label(v.toFixed(3) + ' m', lx, ly, al, e > 0 ? EM : FG, al2);
     }
-    if (phase === 'calib') ui(0, `正在测量${body.name} · ${known}/${nB} 节`);
-    else if (phase === 'model') ui(1, '模型已接入');
-    else ui(2, '正在干活');
+    if (phase === 'calib') ui(`正在测量${body.name} · ${kn.filter(v => v >= 1).length}/${G}`);
+    else if (F.sockets) ui('一具身体 · 两个模型');
+    else if (phase === 'model') ui('模型已接入');
+    else ui('正在执行动作');
   }
 
   // the brain: a seal pressed where the body is driven from
   const beat = 0.5 + 0.5 * sin(T * 4), flash = pc > 0.4 && pc < 0.9 ? 1 - (pc - 0.4) / 0.5 : 0;
-  gem(core, 9 + 2 * beat + 10 * flash, EM, 0.55 + 0.4 * flash, true);
-  gem(core, 4.6 + 0.8 * beat + 2 * flash, EM, 1);
+  gem(core, F.sockets ? 7 : 9 + 2 * beat + 10 * flash, EM, 0.55 + 0.4 * flash, true);
+  gem(core, F.sockets ? 3 : 4.6 + 0.8 * beat + 2 * flash, EM, 1);
 
   // the task target
-  if (task > 0.02) {
+  if (task > 0.02 && (!F.sockets || live)) {
     const p = pr(tg), s = 9;
     [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => seg([p[0] + dx * 4, p[1] + dy * 4], [p[0] + dx * s, p[1] + dy * s], EM, task, 1.2));
     label(live ? '你的光标' : '目标', p[0] + 16, p[1] - 12, task * 0.9, EM);
@@ -798,7 +901,7 @@ function start() {
   cam.ph = b.ph || 0.17; cam.cx = b.cx || 0; cam.cy = b.cy; cam.dist = b.dist; camFrom = { cx: cam.cx, cy: b.cy, dist: b.dist * 1.25, ph: cam.ph };
   if (reduce) { phase = 'model'; tp = 5; frame(0); return; }
   if (hold && hold !== 'morph') { phase = hold; tp = hold === 'calib' ? 1.2 : 0.6; }
-  document.documentElement.classList.add('live'); if (q.has('still')) document.documentElement.classList.add('still'); if (q.has('og')) document.documentElement.classList.add('og');
+  if (q.has('still')) document.documentElement.classList.add('still'); if (q.has('og')) document.documentElement.classList.add('og');
   const ff = parseFloat(q.get('ff') || '0');
   if (ff > 0) { ffwd = true; for (let i = 1; i <= ff * 60; i++) frame(i * 1000 / 60); ffwd = false; last = 0; }
   requestAnimationFrame(frame);
